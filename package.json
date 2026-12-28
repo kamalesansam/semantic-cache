@@ -1,0 +1,39 @@
+{
+  "name": "semantic-cache",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Semantic cache for LLM calls that measures hit rate against wrong-answer rate at every similarity threshold.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "data": "node scripts/build-data.ts",
+    "embed": "node scripts/embed.ts",
+    "eval": "node scripts/eval.ts",
+    "eval:check": "node scripts/eval.ts --check",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "format": "oxfmt src scripts tests vite.config.ts",
+    "format:check": "oxfmt --check src scripts tests vite.config.ts",
+    "test": "vitest run",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/radio-canada": "^6.0.1",
+    "@huggingface/transformers": "^4.3.2"
+  },
+  "devDependencies": {
+    "@fontsource/sorts-mill-goudy": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "fast-check": "^5.0.1",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
