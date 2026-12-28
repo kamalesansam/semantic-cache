@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kamalesansam.github.io/semantic-cache/sitemap.xml

@@ -1,0 +1,22 @@
+{
+  "name": "semantic-cache",
+  "short_name": "semantic-cache",
+  "description": "A cache for language model calls that matches questions by meaning and counts its wrong answers.",
+  "start_url": "/semantic-cache/",
+  "scope": "/semantic-cache/",
+  "display": "browser",
+  "background_color": "#f3eecb",
+  "theme_color": "#f3eecb",
+  "icons": [
+    {
+      "src": "/semantic-cache/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/semantic-cache/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

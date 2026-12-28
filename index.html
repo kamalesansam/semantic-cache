@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>semantic-cache: the same question, answered once</title>
+    <meta name="description" content="A cache for language model calls that matches questions by meaning, with its wrong answers counted at every setting on {{asked}} banking support questions." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="semantic-cache: the same question, answered once" />
+    <meta property="og:description" content="Move the line that decides how alike two questions must be, and see how many answers come from the cache and how many are wrong." />
+    <meta property="og:url" content="https://kamalesansam.github.io/semantic-cache/" />
+    <meta property="og:image" content="https://kamalesansam.github.io/semantic-cache/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f3eecb" />
+    <link rel="canonical" href="https://kamalesansam.github.io/semantic-cache/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/src/styles/page.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="on-page">
+    <aside class="rail on-dark two-tone" aria-label="Your line">
+      <p class="rail-line"><span class="rail-name">Your line</span> <span class="rail-value num" data-line>{{line}}</span></p>
+      <div class="slider">
+        <span class="slider-end" aria-hidden="true">1.00 the same words</span>
+        <span class="slider-track"><input id="line" type="range" min="50" max="100" step="1" value="90" aria-label="How alike two questions must be" aria-valuetext="{{line}}" autocomplete="off" disabled /></span>
+        <span class="slider-end" aria-hidden="true">0.50 anything goes</span>
+      </div>
+      <p class="rail-figure"><strong class="num" id="hit-share">{{hit-share}}</strong> <span>answered from the cache</span></p>
+      <p class="rail-figure"><strong class="num" id="wrong-share">{{wrong-share}}</strong> <span>of those answers wrong</span></p>
+    </aside>
+
+    <main>
+      <section class="hero" aria-labelledby="promise">
+        <div class="intro">
+          <h1 id="promise">The same question, answered once.</h1>
+          <p class="standfirst">semantic-cache gives a new question the answer to an old one when the two mean the same, and your app skips the call to a language model. The line decides how alike they must be. Move it.</p>
+        </div>
+        <div class="book">
+          <p class="caption" id="book-caption">Eight of the <span class="num">{{asked}}</span> test questions, picked to show each outcome, the most alike first.</p>
+          <ol class="day-book" id="day-book" aria-labelledby="book-caption">
+            {{day-book}}
+          </ol>
+        </div>
+        <div class="links">
+          <a class="btn-primary" href="#ask">Ask your own question</a>
+          <a class="textbtn" href="https://github.com/kamalesansam/semantic-cache">Source on GitHub</a>
+        </div>
+      </section>
+
+      <section id="ask" aria-labelledby="ask-title">
+        <h2 id="ask-title">Ask it yourself</h2>
+        <p class="prose">The cache holds <span class="num">{{stored}}</span> banking support questions from a public dataset, {{data}}. Ask something in your own words, or take one of the <span class="num">{{asked}}</span> questions it was tested on.</p>
+        <form id="form" class="ask" novalidate>
+          <label for="question">Your question</label>
+          <input id="question" name="question" type="text" value="{{example-asked}}" maxlength="400" autocomplete="off" enterkeyhint="search" aria-describedby="status" />
+          <div class="links">
+            <button class="btn-primary" type="submit">Look it up</button>
+            <button class="textbtn" type="button" id="take">Take a test question</button>
+          </div>
+          <div class="model">
+            <p>A question in your own words needs a small language model. It runs on your device, and your question stays there.</p>
+            <button class="textbtn num" type="button" id="load">Load it, {{megabytes}} MB</button>
+          </div>
+          <p class="status" id="status" role="status"></p>
+        </form>
+        <ol class="steps" id="steps">
+          <li class="step">
+            <h3>The exact words</h3>
+            <p id="step-exact">{{example-exact}}</p>
+          </li>
+          <li class="step">
+            <h3>The nearest stored questions</h3>
+            <ol class="nearest" id="step-nearest">
+              {{example-nearest}}
+            </ol>
+          </li>
+          <li class="step">
+            <h3>The line</h3>
+            <p id="step-line" aria-live="polite">{{example-line}}</p>
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="proof-title">
+        <h2 id="proof-title">Close is not the same</h2>
+        <p class="prose">Every one of the <span class="num">{{asked}}</span> test questions is in this drawing, at the height of its likeness to the nearest stored question. A solid bar counts questions whose stored answer was right. A hollow bar counts those whose stored answer belonged to a different question. The two overlap, so no line keeps every right answer and stops every wrong one. The longest bar is <span class="num">{{longest-bar}}</span> questions.</p>
+        <figure class="profile" aria-labelledby="over under">
+          <p class="caption num" id="over">{{over}}</p>
+          <div class="profile-drawing">
+            <div class="profile-axis num" id="profile-axis" aria-hidden="true">{{axis}}</div>
+            <div class="profile-plot" id="profile-plot" style="--over: {{rows-over}}">
+              {{profile}}
+              <div class="profile-rule"></div>
+            </div>
+          </div>
+          <p class="caption num" id="under">{{under}}</p>
+        </figure>
+        <table>
+          <thead>
+            <tr><th scope="col">Line</th><th scope="col">From the cache</th><th scope="col">Wrong, of those</th><th scope="col">Right but not given</th></tr>
+          </thead>
+          <tbody>
+            {{table}}
+          </tbody>
+        </table>
+        <div class="prose">
+          <p>The dataset holds questions and no answers. It labels each question with the need behind it, so here a stored answer counts as right when both questions have the same label. Some labels overlap: <q data-quoted>How do I reset my PIN?</q> and <q data-quoted>How can I reset my PIN?</q> carry different ones, so some of the wrong answers near the top are the labels' doing.</p>
+          <p>The cache was filled with only <span class="num">{{stored-needs}}</span> of the dataset's <span class="num">{{needs}}</span> kinds of question, on purpose. So <span class="num">{{unanswerable}}</span> of the <span class="num">{{asked}}</span> test questions ask for something it has never answered, as new questions do. That choice weighs on the figures: at <span class="num">{{line}}</span>, <span class="num">{{wrong-on-new}}</span> of the <span class="num">{{wrong}}</span> wrong answers went to those. The page starts at <span class="num">{{line}}</span>, a round number that nobody tuned.</p>
+          <p>One command, npm run eval, rebuilds every figure from the pinned data and model, and each pull request checks it. The build of the model that a browser can load reads likeness a little lower: at <span class="num">{{line}}</span> it answers <span class="num">{{browser-hits}}</span> questions from the cache, where the full one answers <span class="num">{{hits}}</span>.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="why-title">
+        <h2 id="why-title">What a cache saves, and what it risks</h2>
+        <div class="prose">
+          <p>People ask a support desk the same things in different words. Each time an app hands one to a language model, it waits for the answer and pays for it again. A cache that needs the exact words hardly helps: only <span class="num">{{exact}}</span> of these <span class="num">{{asked}}</span> questions had been asked in the same words before.</p>
+          <p>Matching by meaning catches far more, and it brings a risk an ordinary cache does not have. It can hand over the answer to a different question. That answer arrives fast and looks like any other. So a semantic cache needs two figures, how much it answers and how much of that is wrong, and one is worth little without the other.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="next-title">
+        <h2 id="next-title">What comes next</h2>
+        <ul class="roadmap">
+          <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/1">The cache, measured at every line</a><span>Shipped</span></li>
+          <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/2">Choose the line by measurement</a><span>Next</span></li>
+          <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/3">Forget old answers</a><span>Next</span></li>
+          <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/4">A line for each stored question</a><span>Next</span></li>
+          <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/5">Time and money saved</a><span>Next</span></li>
+        </ul>
+        <div class="links"><a class="btn-primary" href="https://github.com/kamalesansam/semantic-cache">See the source</a></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>A project by Sam Kamalesan. Code: MIT. Questions: BANKING77 by PolyAI, CC BY 4.0, changed only by removing extra spaces. Model: all-MiniLM-L6-v2, Apache 2.0.</p>
+      <div class="links">
+        <a class="textbtn" href="https://github.com/kamalesansam">Sam on GitHub</a>
+        <a class="textbtn" href="https://github.com/PolyAI-LDN/task-specific-datasets">The questions</a>
+        <a class="textbtn" href="https://creativecommons.org/licenses/by/4.0/">Their licence</a>
+      </div>
+    </footer>
+  </body>
+</html>

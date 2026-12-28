@@ -1,0 +1,95 @@
+import { readFileSync } from "node:fs";
+import { expect, test } from "vitest";
+import {
+  dayBookRows,
+  likeness,
+  lineHtml,
+  lineTally,
+  needText,
+  overText,
+  tableRows,
+  underText,
+  verdict,
+} from "../src/render.ts";
+import type { Results } from "../src/results.ts";
+import { fillSlots, siteSlots } from "../src/site.ts";
+
+const results = JSON.parse(readFileSync("results/results.json", "utf8")) as Results;
+
+test("each verdict follows from the likeness, the labels and the line", () => {
+  expect(verdict(0.9, true, 0.9)).toBe("right");
+  expect(verdict(0.9, false, 0.9)).toBe("wrong");
+  expect(verdict(0.89, false, 0.9)).toBe("model");
+  expect(verdict(0.89, true, 0.9)).toBe("needless");
+});
+
+test("a likeness just under the line never reads as the line", () => {
+  expect(likeness(0.8999)).toBe("0.89");
+  expect(likeness(0.29)).toBe("0.29");
+});
+
+test("the line is ruled once, between the rows it splits", () => {
+  for (const line of [0.5, 0.8, 0.9, 1]) {
+    const html = dayBookRows(results.dayBook, line);
+    const [over, under, ...rest] = html.split('class="ruled"');
+    expect(rest).toEqual([]);
+    const count = (part: string | undefined): number => part?.match(/class="entry"/g)?.length ?? 0;
+    expect(count(over)).toBe(results.dayBook.filter((row) => row.similarity >= line).length);
+    expect(count(over) + count(under)).toBe(results.dayBook.length);
+  }
+});
+
+test("quoted text is escaped", () => {
+  const nasty = {
+    asked: "<img src=x>",
+    askedNeed: "a",
+    stored: "'\"&",
+    storedNeed: "a",
+    similarity: 0.7,
+  };
+  const html = dayBookRows([nasty], 0.9);
+  expect(html).not.toContain("<img");
+  expect(html).toContain("&#39;&quot;&amp;");
+});
+
+test("a typed question gets a verdict and no claim about what people said", () => {
+  const nearest = [{ stored: "Where is my card?", need: "card_arrival", similarity: 0.95 }];
+  expect(lineHtml({ exact: false, need: null, nearest }, 0.9)).not.toContain("label");
+  expect(lineHtml({ exact: false, need: "lost_card", nearest }, 0.9)).toContain("different labels");
+  expect(needText("Refund_not_showing_up")).toBe("refund not showing up");
+});
+
+test("the committed tallies add up", () => {
+  const right = results.lines.map((t) => t.hits - t.wrong + t.missed);
+  expect(new Set(right).size).toBe(1);
+  expect(results.profile.reduce((sum, p) => sum + p.right, 0)).toBe(right[0]);
+  expect(results.profile.reduce((sum, p) => sum + p.right + p.wrong, 0)).toBe(results.asked);
+  expect(() => lineTally(results, 0.123)).toThrow("no measurement");
+});
+
+test("the page fills every slot from the results and leaves none", () => {
+  const html = fillSlots(readFileSync("index.html", "utf8"), siteSlots(results, 30));
+  expect(html).not.toMatch(/\{\{|undefined|NaN/);
+  expect(html).toContain(tableRows(results));
+  expect(() => fillSlots("{{nothing}}", {})).toThrow("no value: nothing");
+});
+
+test("the build stops when the copy's claims are no longer true", () => {
+  expect(() => siteSlots({ ...results, exact: { hits: 2000, wrong: 0 } }, 30)).toThrow(
+    "exact words hardly help",
+  );
+});
+
+test("a question on the line is not called over it, and one of a thing is not many", () => {
+  const nearest = [{ stored: "Where is my card?", need: "card_arrival", similarity: 0.9034 }];
+  expect(lineHtml({ exact: false, need: null, nearest }, 0.9)).toContain("is on your line");
+  const tally = { threshold: 0.5, asked: 5, hits: 3, wrong: 1, missed: 1 };
+  expect(overText(tally)).toBe("Over your line: 2 right answers and 1 wrong one.");
+  expect(underText(tally)).toBe(
+    "Under your line: 1 right answer never given, and 1 wrong one stopped.",
+  );
+});
+
+test("a question in the same words is answered at every line", () => {
+  for (const { hits } of results.lines) expect(hits).toBeGreaterThanOrEqual(results.exact.hits);
+});

@@ -1,0 +1,46 @@
+/* The day-book. Every value here is in DESIGN.md first. */
+:root {
+  --page: #f3eecb;
+  --dark: #30331a;
+  --accent: #7435c4;
+  --on-accent: #f3eecb;
+  --skeleton: color-mix(in srgb, var(--dark) 12%, var(--page));
+  --skeleton-dark: color-mix(in srgb, var(--page) 40%, var(--dark));
+
+  --font-display: "Sorts Mill Goudy", "Sorts Mill Goudy Fallback", Georgia, serif;
+  --font-ui: "Radio Canada", "Radio Canada Fallback", Arial, sans-serif;
+
+  /* fluid sizes: slope = (max - min) / 890, intercept = min - slope * 390 */
+  --fs-h1: clamp(2.375rem, 1.553rem + 3.371vw, 4.25rem); /* 38 to 68 */
+  --fs-h2: clamp(1.875rem, 1.437rem + 1.798vw, 2.875rem); /* 30 to 46 */
+  --fs-figure: clamp(1.75rem, 1.312rem + 1.798vw, 2.75rem); /* 28 to 44 */
+  --fs-standfirst: clamp(1.125rem, 1.043rem + 0.337vw, 1.3125rem); /* 18 to 21 */
+  --fs-prose: clamp(1.0625rem, 1.035rem + 0.112vw, 1.125rem); /* 17 to 18 */
+  --fs-label: 0.875rem;
+  --fs-small: 0.8125rem;
+
+  --lh-display: 1.04;
+  --lh-h2: 1.08;
+  --lh-standfirst: 1.4;
+  --lh-prose: 1.5;
+  --lh-ui: 1.4;
+  --ls-display: -0.015em;
+  --ls-h2: -0.01em;
+
+  --measure-prose: 34rem;
+  --content: 58rem;
+
+  /* spacing this project adds: between two sections */
+  --s7: 96px;
+
+  /* component dimensions */
+  --rail: 15rem;
+  --bar: 124px;
+  --thumb-long: 32px;
+  --thumb-short: 12px;
+  --mark: 28px;
+  --rule: 3px;
+  --profile-row: 6px;
+  --profile-gap: 17px;
+  --axis: 2.75rem;
+}
