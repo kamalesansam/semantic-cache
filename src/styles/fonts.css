@@ -1,0 +1,60 @@
+/*
+  Two families, self-hosted from Fontsource 6, latin subsets: 45,600 bytes in all. The fallback
+  rules are measured on these files, so the swap keeps line lengths. Only the voice is preloaded
+  (vite.config.ts), for the first headline.
+*/
+
+@font-face {
+  font-family: "Sorts Mill Goudy";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/sorts-mill-goudy/files/sorts-mill-goudy-latin-400-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Radio Canada";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/radio-canada/files/radio-canada-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Radio Canada";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/radio-canada/files/radio-canada-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Sorts Mill Goudy Fallback";
+  font-weight: 400;
+  src: local("Georgia");
+  size-adjust: 96.74%;
+  ascent-override: 99.24%;
+  descent-override: 49.41%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Radio Canada Fallback";
+  font-weight: 400;
+  src: local("Arial");
+  size-adjust: 105.17%;
+  ascent-override: 89.86%;
+  descent-override: 24.25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Radio Canada Fallback";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Arial");
+  size-adjust: 99.9%;
+  ascent-override: 94.59%;
+  descent-override: 25.53%;
+  line-gap-override: 0%;
+}
