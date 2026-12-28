@@ -1,5 +1,104 @@
 # semantic-cache
 
-A semantic cache for LLM calls that measures how often it is right and how often it is wrong, at every similarity threshold.
+A cache for LLM calls that answers a new question with the stored answer to one that means the same, and measures how often that answer is wrong at every similarity threshold.
 
-The first version is being built in [issue 1](https://github.com/kamalesansam/semantic-cache/issues/1).
+**Live demo:** https://kamalesansam.github.io/semantic-cache/
+
+![The semantic-cache demo on a laptop screen: a day-book of questions with a line ruled between those the cache answers and those it sends to the model](docs/screenshot.png)
+
+## Why
+
+People ask the same thing in different words, and an app that hands each wording to a language model waits and pays every time. A cache keyed on the exact text hardly helps. A cache keyed on meaning helps a great deal, and it can also give a customer the answer to somebody else's question, quickly and with no sign that anything went wrong. Most of the choice between the two sits in one number, the similarity threshold. This project measures what that number does.
+
+## What it does
+
+- Looks up the exact words first, which needs no model. Only then does it embed the question and compare it with every stored one.
+- Gives the stored answer when the nearest question is at or above the threshold, and otherwise calls the model and stores what it says.
+- Never stores a failed call, and makes one call when the same question is asked twice at once.
+- Counts hits, wrong answers and right answers missed on 3,080 labelled questions, at every threshold from 0.50 to 1.00.
+- Runs in the browser: move the threshold and the whole page answers to it, or load the model and ask a question of your own.
+
+## Results
+
+3,080 questions arrive at a cache that already holds 5,035. Both come from BANKING77, a public dataset of banking support questions, each labelled with the need behind it. The dataset holds no answers, so a stored answer counts as right when the two questions carry the same label.
+
+| Threshold | Answered from the cache | Wrong, of those | Right answers not given |
+| --- | --- | --- | --- |
+| 0.95 | 499 (16.2%) | 20 (4.0%) | 996 |
+| 0.90 | 1,017 (33.0%) | 70 (6.9%) | 528 |
+| 0.85 | 1,390 (45.1%) | 191 (13.7%) | 276 |
+| 0.80 | 1,760 (57.1%) | 407 (23.1%) | 122 |
+| 0.70 | 2,435 (79.1%) | 981 (40.3%) | 21 |
+
+Source: `results/results.json`, written by `npm run eval` on 2026-12-28 and measured again in CI on every pull request. An exact-text cache answers 5 of the 3,080, all correctly.
+
+### How the test is built, and what it cannot say
+
+- **Half of the needs are kept out of the cache.** Both splits of BANKING77 cover the same 77 needs, so a cache holding all of them would have a right answer for every question. No real cache does. The cache holds the training questions of every second label in alphabetical order (39 of 77), which leaves 1,520 of the arriving questions asking for something it has never answered. At 0.90, 54 of the 70 wrong answers went to those. Half is a choice, and real traffic will have another share.
+- **Some labels overlap.** "How do I reset my PIN?" and "How can I reset my PIN?" carry different labels. So some of the wrong answers at high similarity are the labels' doing, and their number has not been counted yet ([#4](https://github.com/kamalesansam/semantic-cache/issues/4)).
+- **A label is broader than an answer.** Two questions with one label may still deserve slightly different replies. The eval cannot see that.
+- **Nothing is tuned.** The demo starts at 0.90, a round number. Choosing a threshold on one half and reporting on the other is [#2](https://github.com/kamalesansam/semantic-cache/issues/2).
+- **The browser's build reads a little lower.** The page embeds a question with 8-bit weights and compares it with stored vectors packed into one byte per value. At 0.90 that answers 961 questions, not 1,017, and 72 of the 3,080 land on the other side of the line. The page's figures are the full-precision ones.
+
+## Use it
+
+`SemanticCache` takes any function that turns a text into a vector of length 1:
+
+```ts
+import { SemanticCache } from "./src/core/cache.ts";
+
+const cache = new SemanticCache<string>({ embed, dims: 384, threshold: 0.9 });
+const { answer, from } = await cache.ask("Where is my card?", (question) => callModel(question));
+```
+
+It keeps everything in memory and in one process, and it never forgets an answer: eviction and expiry are [#3](https://github.com/kamalesansam/semantic-cache/issues/3).
+
+## How it works
+
+```mermaid
+flowchart LR
+  Q[Question] --> E{Same words stored?}
+  E -- yes --> A[Stored answer]
+  E -- no --> V[Embed] --> N[Nearest stored question] --> T{Similarity at or above the threshold?}
+  T -- yes --> A
+  T -- no --> M[Call the model] --> S[Store the answer] --> R[New answer]
+```
+
+- **Exact search, no approximate index.** Every stored vector is compared, about 1.9 million multiplications for 5,035 questions. An approximate index would be faster at a much larger size, and its misses would mix with the errors being measured.
+- **Full precision in the eval.** The 8-bit build of the same model gives different results on different processors, which a sibling project, [retrieval-bench](https://github.com/kamalesansam/retrieval-bench), found out in CI. At full precision the committed file can be reproduced, within 3 questions on any count.
+- **Similarities are kept to four decimals, rounded down,** so no rounding turns a miss into a hit. A question in the same words as a stored one is a hit at every threshold, as it is in the cache.
+- **The page is written by the build.** The same functions render the rows, the drawing and the table in Node and in the browser, and the build fails if a claim in the copy stops being true.
+
+Tools: TypeScript 7 in strict mode, which Node 26 runs directly with no build step for the scripts. Vite 8 for the page, Vitest 5 and fast-check 5 for the tests, oxlint and oxfmt. Transformers.js 4 runs the same model in Node for the eval and in the browser for the demo, at the two precisions described above.
+
+## Design
+
+The demo follows [`DESIGN.md`](DESIGN.md). It was built from a written spec, [`docs/specs/day-book-page.md`](docs/specs/day-book-page.md), and graded by a separate review beside it.
+
+## Run it locally
+
+Node 26 or newer.
+
+```bash
+npm ci
+npm test
+npm run data    # downloads BANKING77 at a pinned commit and checks it
+npm run embed   # downloads the model (90 MB and 23 MB) and embeds every question
+npm run eval    # writes results/results.json and the files the page downloads
+npm run dev
+```
+
+`npm run eval:check` compares a fresh run with the committed results and changes nothing.
+
+## Data and licences
+
+- Questions: [BANKING77](https://github.com/PolyAI-LDN/task-specific-datasets) by PolyAI, CC BY 4.0, from Casanueva et al., [Efficient Intent Detection with Dual Sentence Encoders](https://arxiv.org/abs/2003.04807) (2020). Changed only by removing extra spaces.
+- Model: [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) in ONNX form, Apache 2.0.
+- Code: MIT.
+
+## What is next
+
+1. [Choose the threshold on one half of the questions and report on the other](https://github.com/kamalesansam/semantic-cache/issues/2)
+2. [Eviction and expiry, measured on a replayed stream](https://github.com/kamalesansam/semantic-cache/issues/3)
+3. [Learn a threshold for each stored question, and study what the cache gets wrong](https://github.com/kamalesansam/semantic-cache/issues/4), after the vCache paper
+4. [Time and money saved per thousand calls](https://github.com/kamalesansam/semantic-cache/issues/5)
