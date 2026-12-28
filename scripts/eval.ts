@@ -2,6 +2,8 @@
  * Measures the cache: 3,080 questions arrive at a cache that holds the training questions of
  * every second need, and each is compared with its nearest stored question.
  *
+ * A stored answer counts as right when both questions carry the same label: the data has no answers.
+ *
  * Half of the needs are left out on purpose. BANKING77's two splits cover the same 77 needs, so a
  * cache holding all of them would have a right answer for every question, which no real cache has.
  *
@@ -71,12 +73,19 @@ for (const [row, i] of kept.entries())
   storedVectors.set(allStored.subarray(i * dims, (i + 1) * dims), row * dims);
 const packed = pack(storedVectors, dims);
 
+/** The stored question with the same words, which the cache finds before it compares any vector. */
+const byKey = new Map(stored.map(([text], id) => [exactKey(text), id]));
+
+/** The three nearest stored questions, a question in the same words first. */
 function nearestTo(index: VectorIndex, vectors: Float32Array): Neighbour[][] {
-  return asked.map((_, i) =>
-    index
+  return asked.map(([text], i) => {
+    const near = index
       .nearest(vectors.subarray(i * dims, (i + 1) * dims), 3)
-      .map(({ id, similarity }) => ({ id, similarity: keep(similarity) })),
-  );
+      .map(({ id, similarity }) => ({ id, similarity: keep(similarity) }));
+    const same = byKey.get(exactKey(text));
+    if (same === undefined) return near;
+    return [{ id: same, similarity: 1 }, ...near.filter(({ id }) => id !== same)].slice(0, 3);
+  });
 }
 
 function matchesOf(neighbours: Neighbour[][]): Match[] {
@@ -110,13 +119,12 @@ for (const { similarity, same } of matches) {
   row[same ? "right" : "wrong"]++;
 }
 
-const byKey = new Map(stored.map(([text, need]) => [exactKey(text), need]));
 const exact = { hits: 0, wrong: 0 };
 for (const [text, need] of asked) {
-  const found = byKey.get(exactKey(text));
-  if (found === undefined) continue;
+  const same = byKey.get(exactKey(text));
+  if (same === undefined) continue;
   exact.hits++;
-  if (found !== need) exact.wrong++;
+  if (stored[same]![1] !== need) exact.wrong++;
 }
 
 const overlap = [asked.find(([t]) => t === OVERLAP[0]), stored.find(([t]) => t === OVERLAP[1])];
@@ -151,6 +159,7 @@ const results: Results = {
   answerable: asked.filter(([, need]) => inStore(need)).length,
   exact,
   startLine: START_LINE,
+  wrongOnNew: matches.filter((m, i) => m.similarity >= START_LINE && !inStore(asked[i]![1])).length,
   lines: LINES.map((line) => tally(matches, line)),
   profile,
   browser: {

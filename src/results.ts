@@ -25,6 +25,8 @@ export interface Results {
   exact: { hits: number; wrong: number };
   /** The line the page starts at: a round number, not a tuned one. */
   startLine: number;
+  /** Wrong answers at the starting line that went to questions whose need the cache has never answered. */
+  wrongOnNew: number;
   /** The tally at every line from 0.50 to 1.00, in hundredths. */
   lines: Tally[];
   /** Questions per hundredth of likeness, from 0.99 down to 0.35. */

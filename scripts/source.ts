@@ -3,7 +3,7 @@
 const COMMIT = "57ec275d8078af65b7731c2a98be812d844a6d6b";
 const BASE = `https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/${COMMIT}/banking_data`;
 
-/** BANKING77 (CC BY 4.0): questions people sent to a bank's support desk, each labelled with what the person needed. */
+/** BANKING77 (CC BY 4.0): banking support questions, each labelled with the need behind it. It holds no answers. */
 export const DATASET = {
   name: "BANKING77",
   commit: COMMIT,

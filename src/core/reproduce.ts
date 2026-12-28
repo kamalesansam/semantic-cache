@@ -42,7 +42,10 @@ export function compareResults(
       problems.push(`${key} is not what was committed`);
   }
   const largest = {
-    full: largestGap(committed.lines, fresh.lines),
+    full: Math.max(
+      largestGap(committed.lines, fresh.lines),
+      Math.abs(committed.wrongOnNew - fresh.wrongOnNew),
+    ),
     browser: Math.max(
       largestGap(committed.browser.lines, fresh.browser.lines),
       Math.abs(committed.browser.otherSide - fresh.browser.otherSide),

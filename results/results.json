@@ -20,6 +20,7 @@
     "wrong": 0
   },
   "startLine": 0.9,
+  "wrongOnNew": 54,
   "lines": [
     {
       "threshold": 0.5,
@@ -374,9 +375,9 @@
     {
       "threshold": 1,
       "asked": 3080,
-      "hits": 2,
+      "hits": 5,
       "wrong": 0,
-      "missed": 1473
+      "missed": 1470
     }
   ],
   "profile": [
@@ -1054,16 +1055,16 @@
       {
         "threshold": 0.99,
         "asked": 3080,
-        "hits": 8,
+        "hits": 9,
         "wrong": 0,
-        "missed": 1463
+        "missed": 1462
       },
       {
         "threshold": 1,
         "asked": 3080,
-        "hits": 0,
+        "hits": 5,
         "wrong": 0,
-        "missed": 1471
+        "missed": 1466
       }
     ],
     "otherSide": 72
