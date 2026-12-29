@@ -91,17 +91,22 @@ dayBook.classList.add("written-in");
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-function show(lookup: Lookup): void {
+function show(question: string, lookup: Lookup): void {
   shown = lookup;
+  byId("looked-up").textContent = question;
   byId("step-exact").textContent = exactText(lookup.exact);
   byId("step-nearest").innerHTML = nearestRows(lookup);
   byId("step-line").innerHTML = lineHtml(lookup, line);
   // On a phone the answer can lie under the rail. This moves the page only when it does.
-  byId("steps").scrollIntoView({ block: "nearest", behavior: calm.matches ? "instant" : "smooth" });
+  byId("answer").scrollIntoView({
+    block: "nearest",
+    behavior: calm.matches ? "instant" : "smooth",
+  });
 }
 
-function showWaiting(): void {
+function showWaiting(question: string): void {
   shown = null;
+  byId("looked-up").textContent = question;
   byId("step-exact").textContent = exactText(false);
   byId("step-nearest").innerHTML = "<li>Waits for the language model.</li><li></li><li></li>";
   byId("step-line").textContent = "Waits for the language model.";
@@ -177,19 +182,19 @@ async function lookUp(): Promise<void> {
   }
   if (mine !== turn) return;
   const tested = data.askedAt.get(exactKey(question));
-  if (tested !== undefined) return show(testLookup(data, tested));
+  if (tested !== undefined) return show(question, testLookup(data, tested));
   const stored = data.storedAt.get(exactKey(question));
   if (stored !== undefined)
-    return show({ exact: true, need: null, nearest: [neighbour(data, stored, 1)] });
+    return show(question, { exact: true, need: null, nearest: [neighbour(data, stored, 1)] });
   if (!matcher) {
-    showWaiting();
+    showWaiting(question);
     if (!loading)
       say("Nobody has asked it in these words. Load the language model to compare meanings.");
     return;
   }
   const nearest = matcher.index.nearest(await matcher.embed(question), 3);
   if (mine === turn)
-    show({
+    show(question, {
       exact: false,
       need: null,
       nearest: nearest.map(({ id, similarity }) => neighbour(data, id, keep(similarity))),
@@ -208,8 +213,9 @@ byId("take").addEventListener("click", async () => {
     const data = await loadData();
     if (mine !== turn) return;
     const i = Math.floor(Math.random() * data.asked.length);
-    field.value = data.asked[i]![0];
-    show(testLookup(data, i));
+    const question = data.asked[i]![0];
+    field.value = question;
+    show(question, testLookup(data, i));
   } catch {
     if (mine === turn) say("The questions did not load. Check the connection and try again.");
   }
