@@ -126,3 +126,87 @@ Told apart: yes, as in round 1. Refined: yes, as in round 1.
 - When a question is waiting, "The language model is loaded." is replaced at once by the answer. The spec reads as if it stays.
 - The spec writes the table header as "Wrong of those", the page as "Wrong, of those".
 - The phone rail still does not say what 1.00 and 0.50 mean.
+
+# Round 3, 2026-12-29
+
+The changes that settle the notes of round 2, on branch 6-review-notes. Looked at live at 360 x 740, 390 x 844, 768 x 1024, 1024 x 600 and 1280 x 800, beside the branch it is built on. Questions tried: one of two lines, one of 165 letters, two exact matches and a word of 300 letters. The language model was not loaded, so what happens after it loads was read in the code. F1 to F3 are the failures listed under the verdict.
+
+## The notes of round 2
+
+1. **The caption at 1.00. Fixed.** It reads "Over your line: 5 right answers, all in the same words. The top row counts them." That is true. It fits its space at every size and moves nothing.
+2. **The hairline under the gap. Fixed.** On a 1x screen at 390 px the old page has it at all 49 lines from 0.51 to 0.99. The new page has none at any of the five sizes, and the bars beside the gap look the same as before.
+3. **The question above the steps. Fixed at the five sizes.** After a lookup the question, the three steps and the whole verdict are in view, clear of the rail. Long questions are cut with an ellipsis after two lines, and the page's height never changed.
+4. **The sentence about the model status. Not settled.** It does not describe what the page does (F2).
+5. **The ends of the slider on the phone rail. Named, with a new fault.** Both ends read well and stand on the right sides, but the focus ring cuts through them (F1).
+
+## Checklist lines that changed
+
+- **A1. PASS.** No rule is broken by the change.
+- **A2. PASS.** No new colour.
+- **A3. PASS.** The ends of the slider are 13 px, the question 16 px.
+- **A4. PASS.** The new caption and labels are true.
+- **B1. FAIL.** Both page pictures are from 2026-12-28 and show the old rail and no "Asked" line (F3).
+- **B2. PASS.** No sideways scroll with 300 letters, every control at least 44 px, and the last links end 32 px above the rail.
+- **C1. PASS.** The first script is 8.1 KB gzipped of 30.
+- **C3. PASS.** No new animation.
+- **D2. PASS.** With reduced motion the answer comes into view at once.
+- **D3. PASS.** Example, waiting, found and exact match keep the same space.
+- **E1. FAIL.** F1 is open.
+- **E2. PASS.** At 390 px the question and its verdict are in view together.
+- **E3. FAIL.** The slider's ring is whole, but it covers the top of the two labels (F1).
+- **F1. FAIL.** The spec's sentence on the status is not what happens (F2).
+- **C4 and G.** Not in this review.
+
+## Acceptance criteria touched by the changes
+
+1. **PASS.** With the taller rail the first screen still shows the promise and three rows at 390, and five at 1280.
+2. **PASS.** The table and the page's height stayed in place at 1.00, 0.99, 0.90 and 0.50.
+4. Not tried again, because the model was not loaded.
+6. **PASS.** The rail covers nothing at the end of the page at any of the five sizes.
+7. **PASS.** The page stays 360 px wide with 300 letters in the field and above the steps.
+
+Told apart: yes, as in round 1. Refined: yes, as in round 1.
+
+## Verdict: FAIL
+
+1. **F1. The focus ring cuts the new labels on the phone rail.** The labels start where the slider ends, and the ring reaches 4 px further. With keyboard focus, the tops of "0.50 anything goes" and "1.00 the same words" are gone at 360, 390 and 768. Leave at least 4 px between the slider and its labels, or draw the ring inside the slider's box. If the rail grows, measure again that the answer still fits above it at 360 x 740, where it now fits exactly. (E1, E3)
+2. **F2. The spec's new sentence is not what the page does.** It says of the status "The language model is loaded." that, when a question is waiting, "its answer takes that place at once". The code empties the status line and writes the answer in the three steps. Change it to "When a question is waiting, it is looked up at once, so the status is empty again and the answer stands in the three steps." (F1)
+3. **F3. The pictures of the page are out of date.** Take day-book-page-390.jpg and day-book-page-1280.jpg again. (B1)
+
+## Notes
+
+- On a shorter phone screen, 360 x 640, the last line of the verdict now lies under the rail after a lookup. Before this change it was just in view. At 375 x 667 it is still in view. The 24 px of empty space under a one-line question is where room could be found.
+- The upright slider's ring touches its two labels lightly as well. It did so before this change.
+- DESIGN.md does not describe the "Asked" line, and its motion table still says that the page scrolls to the steps. One line for each would keep it complete.
+- The issue also asks that the page probe still passes. It was not run in this review.
+
+# Round 4, 2026-12-29
+
+Looked at live at 360 x 740, 390 x 844, 768 x 1024, 1024 x 600 and 1280 x 800, with keyboard focus on the slider at 0.50, 0.70 and 1.00.
+
+## The three failures of round 3
+
+1. **F1. Fixed.** Both rings now lie inside the slider's 44 px, so they end where the labels begin. Both labels are whole at every size, on the phone rail and beside the upright slider. At either end the thumb covers a short piece of the ring, and the rest of it stays clear.
+2. **F2. Fixed.** The spec says that the status is emptied at once and the answer is written in the steps, which is what the code does.
+3. **F3. Fixed.** Both pictures show the page as it is live, with the named ends, the "Asked" line and the section on choosing the line.
+
+DESIGN.md now describes the ring inside the 44 px, the "Asked" line and the scroll to the question and its steps. All three match the page.
+
+Nothing else changed: the only code in the difference is the two ring offsets. The rail's size, the page's height, the place of the answer after a lookup and the end of the page measure the same as in round 3.
+
+## Checklist lines that failed before
+
+- **B1. PASS.** Both pictures were taken again.
+- **E1. PASS.** The findings of round 3 are closed.
+- **E3. PASS.** The ring is visible in two tones and covers no text.
+- **F1. PASS** for criteria 1, 2, 6 and 7, which the changes touch. The builder reports that the page probe passes at all five widths with the model loaded at 390, which covers criterion 4. I did not run it.
+- **C4 and G.** Not in this review.
+
+Told apart: yes, as in round 1. Refined: yes, as in round 1.
+
+## Verdict: PASS
+
+## Notes
+
+- At 360 x 640 the last line of the verdict still lies under the rail after a lookup.
+- DESIGN.md calls "Asked" "one line" and then "two lines at most". "One sentence" would read better.
