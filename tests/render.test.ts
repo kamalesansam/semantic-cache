@@ -115,3 +115,10 @@ test("each mark lies on its own stroke at every line", () => {
       expect(y).toBeGreaterThanOrEqual(0);
     }
 });
+
+test("at 1.00 the caption says where the drawing keeps the answers", () => {
+  expect(overText(lineTally(results, 1))).toBe(
+    "Over your line: 5 right answers, all in the same words. The top row counts them.",
+  );
+  expect(overText(lineTally(results, 0.99))).toMatch(/right answers and 1 wrong one\.$/);
+});

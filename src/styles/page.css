@@ -128,13 +128,31 @@ div.prose {
   grid-column: 1 / -1;
 }
 
+.slider {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
 .slider-end {
-  display: none;
+  grid-row: 2;
+  font-size: var(--fs-small);
+  line-height: 1;
+}
+
+/* The page names 1.00 first, for the upright slider. Lying down, it is at the right. */
+.slider-end:first-child {
+  grid-column: 2;
+  text-align: right;
+}
+
+.slider-end:last-child {
+  grid-column: 1;
 }
 
 .slider-track {
   position: relative;
   display: block;
+  grid-column: 1 / -1;
 }
 
 .slider-track::before {
@@ -292,16 +310,35 @@ div.prose {
   line-height: var(--lh-ui);
 }
 
-.steps {
+/* Tight on a phone, so that the question and its verdict are in view together above the rail. */
+.answer {
   display: grid;
-  gap: var(--s4);
+  gap: var(--s1);
+}
+
+/* What was looked up, kept beside its answer. Two lines at most, and always their height. */
+.looked-up {
+  display: -webkit-box;
+  height: calc(2 * var(--lh-ui) * 1rem);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  line-height: var(--lh-ui);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.steps {
+  --pad: var(--s1);
+  display: grid;
+  gap: var(--s3);
 }
 
 .step {
   display: grid;
   align-content: start;
   gap: var(--s1);
-  padding-top: var(--s2);
+  padding-top: var(--s1);
   border-top: var(--hairline) solid var(--fg);
   font-size: 1rem;
   line-height: var(--lh-ui);
@@ -317,7 +354,7 @@ div.prose {
 }
 
 .nearest {
-  min-height: calc(3 * (2 * var(--lh-ui) * 1rem + 2 * var(--s1)));
+  min-height: calc(3 * (2 * var(--lh-ui) * 1rem + var(--pad)));
 }
 
 .nearest li {
@@ -325,7 +362,7 @@ div.prose {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--s3);
   align-content: center;
-  height: calc(2 * var(--lh-ui) * 1rem + 2 * var(--s1));
+  height: calc(2 * var(--lh-ui) * 1rem + var(--pad));
   border-top: var(--hairline) solid var(--quiet);
 }
 
@@ -394,7 +431,7 @@ div.prose {
 }
 
 .bars-under {
-  clip-path: inset(calc(var(--over) * var(--profile-row)) -1px 0 0);
+  clip-path: inset(calc(var(--over) * var(--profile-row) + 0.4px) -1px 0 0);
   transform: translateY(var(--profile-gap));
 }
 
@@ -618,17 +655,19 @@ footer p {
   .slider {
     grid-area: auto;
     min-height: 0;
-    display: grid;
+    grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, 1fr) auto;
     height: 100%;
   }
 
-  .slider-end {
-    display: block;
-    font-size: var(--fs-small);
+  .slider-end:is(:first-child, :last-child) {
+    grid-area: auto;
+    line-height: inherit;
+    text-align: left;
   }
 
   .slider-track {
+    grid-column: 1;
     width: var(--hit);
     min-height: 0;
   }
@@ -659,8 +698,18 @@ footer p {
     gap: var(--s5);
   }
 
+  .answer,
   .steps {
+    gap: var(--s4);
+  }
+
+  .steps {
+    --pad: var(--s3);
     grid-template-columns: 0.8fr 1.5fr 1.4fr;
+  }
+
+  .step {
+    padding-top: var(--s2);
   }
 
   #step-exact {

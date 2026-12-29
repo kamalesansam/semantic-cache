@@ -19,7 +19,7 @@ The rail stands at the left edge, 15rem wide and as tall as the window, with the
 Numbers written as {name} are filled by the build from `results/results.json`. Questions, stored questions and the names of needs are quoted from the data with their own spelling.
 
 - Title: semantic-cache: the same question, answered once
-- Rail: Your line. {line}. "{hit-share} answered from the cache". "{wrong-share} of those answers wrong". Slider label: How alike two questions must be. Ends: "1.00 the same words", "0.50 anything goes" (upright slider only).
+- Rail: Your line. {line}. "{hit-share} answered from the cache". "{wrong-share} of those answers wrong". Slider label: How alike two questions must be. Ends: "1.00 the same words", "0.50 anything goes".
 - h1: The same question, answered once.
 - Standfirst: semantic-cache gives a new question the answer to an old one when the two mean the same, and your app skips the call to a language model. The line decides how alike they must be. Move it.
 - Day-book caption: Eight of the {asked} test questions, picked to show each outcome, the most alike first.
@@ -29,16 +29,17 @@ Numbers written as {name} are filled by the build from `results/results.json`. Q
 - h2: Ask it yourself
 - The cache holds {stored} banking support questions from a public dataset, {data}. Ask something in your own words, or take one of the {asked} questions it was tested on.
 - Label: Your question. Buttons: Look it up. Take a test question. Placeholder: none.
+- Above the steps: "Asked: {question}", so that the question stays beside its answer when the steps scroll into view on a phone. Two lines at most, cut with an ellipsis.
 - Step 1, The exact words: "Nobody has asked it in these words." or "Somebody has asked it in these words, so the stored answer is the right one to give. Nothing else needs to run."
 - Step 2, The nearest stored questions: three rows, each a stored question and its likeness.
 - Step 3, The line: "{likeness} is over your line of {line}, so the cache gives the stored answer." ("on" when both read the same), or "{likeness} is under your line of {line}, so the question goes to the model.", or "The words are the same, so the cache gives the stored answer." For a test question also: "The dataset gives both questions the same label, so the stored answer counts as right." or "The dataset gives them different labels, {need} and {need}, so the stored answer counts as wrong."
-- Under the buttons, always there: "A question in your own words needs a small language model. It runs on your device, and your question stays there." Button: "Load it, {megabytes} MB", then "Loading, {percent}". Once the model is in, the button is gone, its space stays, and the status says "The language model is loaded."
+- Under the buttons, always there: "A question in your own words needs a small language model. It runs on your device, and your question stays there." Button: "Load it, {megabytes} MB", then "Loading, {percent}". Once the model is in, the button is gone, its space stays, and the status says "The language model is loaded." When a question is waiting, its answer takes that place at once.
 - Status, one line of its own under that: "Nobody has asked it in these words. Load the language model to compare meanings." After 8 s with no progress: "Still loading. The connection is slow." Error: "The model did not load. Your question is still here. Try again." While it waits, steps 2 and 3 say "Waits for the language model."
 - Validation: "Type a question first."
 - Questions file error: "The questions did not load. Check the connection and try again."
 - h2: Close is not the same
 - Every one of the {asked} test questions is in this drawing, at the height of its likeness to the nearest stored question. A solid bar counts questions whose stored answer was right. A hollow bar counts those whose stored answer belonged to a different question. The two overlap, so no line keeps every right answer and stops every wrong one. The longest bar is {longest-bar} questions.
-- Over the line: "Over your line: {right} right answers and {wrong} wrong ones." Under it: "Under your line: {missed} right answers never given, and {stopped} wrong ones stopped."
+- Over the line: "Over your line: {right} right answers and {wrong} wrong ones." At 1.00: "Over your line: {right} right answers, all in the same words. The top row counts them.", since the top row holds everything from 0.99 up. Under it: "Under your line: {missed} right answers never given, and {stopped} wrong ones stopped."
 - Table headers: Line, From the cache, Wrong, of those, Right but not given. Rows: 0.95, 0.90, 0.85, 0.80, 0.70.
 - The dataset holds questions and no answers. It labels each question with the need behind it, so here a stored answer counts as right when both questions have the same label. Some labels overlap: "How do I reset my PIN?" and "How can I reset my PIN?" carry different ones, so some of the wrong answers near the top are the labels' doing.
 - The cache was filled with only {stored-needs} of the dataset's {needs} kinds of question, on purpose. So {unanswerable} of the {asked} test questions ask for something it has never answered, as new questions do. That choice weighs on the figures: at {line}, {wrong-on-new} of the {wrong} wrong answers went to those. The page starts at {line}, a round number. The next section chooses one by measurement.

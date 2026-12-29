@@ -47,7 +47,7 @@ Questions in the day-book are 16 px at 600, stored ones 16 px at 400. Fallbacks 
 
 ## 4. Component stylings
 
-- **Rail.** Dark ground. Phone: along the bottom, `--bar` tall plus the safe-area inset. Wide: `--rail` wide at the left edge, the full height. It holds the line's value, two figures and the slider.
+- **Rail.** Dark ground. Phone: along the bottom, `--bar` tall plus the safe-area inset. Wide: `--rail` wide at the left edge, the full height. It holds the line's value, two figures and the slider with its two ends named.
 - **Slider.** A native range input, 44 px across, a 2 px track in the quiet tone and a square-cornered thumb in paper, 12 by 32 px, laid across the track. Focus: a paper ring inside the accent ring.
 - **Ditto mark.** Two slanted strokes, 2.5 px, drawn. Reused and right: the mark. Reused and wrong: the mark with a stroke through it. Sent to the model: no mark, an empty cell.
 - **Day-book row.** Mark, the two questions, likeness, verdict. Hairlines between rows. The ruled line is a 3 px stroke across the whole book with its value at the right end.

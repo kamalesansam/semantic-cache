@@ -117,8 +117,11 @@ export function profileAxis(line: number): string {
 const plural = (n: number, one: string, many: string): string =>
   `${count(n)} ${n === 1 ? one : many}`;
 
-export const overText = ({ hits, wrong }: Tally): string =>
-  `Over your line: ${plural(hits - wrong, "right answer", "right answers")} and ${plural(wrong, "wrong one", "wrong ones")}.`;
+/** At 1.00 only the same words count, and the drawing has no row above 0.99 to show them in. */
+export const overText = ({ threshold, hits, wrong }: Tally): string =>
+  threshold === 1 && wrong === 0
+    ? `Over your line: ${plural(hits, "right answer", "right answers")}, all in the same words. The top row counts them.`
+    : `Over your line: ${plural(hits - wrong, "right answer", "right answers")} and ${plural(wrong, "wrong one", "wrong ones")}.`;
 export const underText = ({ asked, hits, missed }: Tally): string =>
   `Under your line: ${plural(missed, "right answer", "right answers")} never given, and ${plural(asked - hits - missed, "wrong one", "wrong ones")} stopped.`;
 
