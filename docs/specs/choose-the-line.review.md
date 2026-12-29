@@ -62,3 +62,50 @@ Refined: yes. The Goudy headline is light and bookish, the drawing is thin ink o
 - "Move to 0.97" does not say which target it belongs to until the table below. At 360 px the third button wraps to a second row, which is tidy enough.
 - After a button is pressed, a screen reader hears nothing new, because the caption is not a live region. The slider speaks its own value.
 - The drawing is hidden from screen readers, and the figure's name is the caption for the visitor's line. The table carries the main result in text.
+
+# Round 2, 2026-12-29
+
+Looked at live again at 360, 390, 768, 1024 x 600 and 1280 x 800, with the line at 0.50, 0.90, 0.94, 0.97 and 1.00, by the slider, by the three buttons with the keyboard, and without script. Layout and marks were measured at all 51 lines.
+
+## The five failures of round 1
+
+1. **F1. Fixed.** The hollow square is 16 px and the solid one 8 px, drawn on top. At 0.94 and 1.00 both can be seen, at 390 and at 1280. DESIGN.md and the spec say the same.
+2. **F2. Fixed.** The key shows each square on its stroke, and the caption opens with "The squares mark your line, 0.90." It takes three lines at 360 and fits its held space at every size.
+3. **F3. Fixed.** The README now gives about half of the splits at 5% and 10%, and about a third at 2%. The counts are 512, 550 and 358 of 1,000.
+4. **F4. Fixed.** The README says that the 1,000 splits include the first one. The spec and the comment in src/results.ts agree.
+5. **F5. Fixed.** The README says 2026-12-29, as results.json does.
+
+## The reworded sentences
+
+- "The lowest one, since a lower line answers more": true. A lower line never answers fewer questions in the tallies.
+- "The second half stayed within it in 512 of them": true.
+- "Half of the time 4.6% or more were wrong, and one time in twenty 11.3% or more": true. 500 and 50 of the 1,000 splits reach those values. The README's new table headers and "or more" are true in the same way for all three targets.
+- "In 24 of them the second half got no cached answer at all": true. I counted 24, all among the 358 splits that picked 1.00.
+- "Those were exactly the 358 splits where the rule ... picked 1.00": true. No other split kept to 2%.
+
+## Checklist lines that failed before or changed
+
+- **A1. PASS.** Rule 44 is met. Nothing new is broken.
+- **A2. PASS.** The new styles use only the ink token.
+- **A4. PASS.** Every number and sentence in the section and in "Choosing the threshold" agrees with my own count.
+- **B1. PASS.** Both pictures were taken again and show the new key and squares.
+- **B2. PASS.** No sideways scroll at any size, and the buttons are still 44 px high.
+- **C1. PASS.** The first script is 8.0 KB gzipped, as in round 1.
+- **D3. PASS.** Two marks at one place can now both be seen.
+- **E1. PASS.** The findings of round 1 are closed.
+- **E2. PASS.** At 390 px a reader who is not an expert can tell the squares, the strokes and the caption apart without guessing.
+- **E3. PASS.** The focus ring and the reading order are unchanged.
+- **F1. PASS** for criteria 1 to 6. Criterion 7 is measured elsewhere.
+- **C4 and G.** Measured elsewhere.
+
+Criteria 2, 3 and 4 were measured again: the buttons move everything together, no heading, table or footer moves at any line, and each mark is within 0.02 px of its stroke's point.
+
+Told apart: yes, as in round 1. Refined: yes, as in round 1.
+
+## Verdict: PASS
+
+## Notes
+
+- That the seed, targets and rule were fixed before any figure was seen still cannot be checked from the repo.
+- The drawing still does not say that a lower line moves the squares to the right.
+- A screen reader hears nothing after a button is pressed, because the caption is not a live region.
