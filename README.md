@@ -30,7 +30,7 @@ People ask the same thing in different words, and an app that hands each wording
 | 0.80 | 1,760 (57.1%) | 407 (23.1%) | 122 |
 | 0.70 | 2,435 (79.1%) | 981 (40.3%) | 21 |
 
-Source: `results/results.json`, written by `npm run eval` on 2026-12-28 and measured again in CI on every pull request. An exact-text cache answers 5 of the 3,080, all correctly.
+Source: `results/results.json`, written by `npm run eval` on 2026-12-29 and measured again in CI on every pull request. An exact-text cache answers 5 of the 3,080, all correctly.
 
 ### How the test is built, and what it cannot say
 
@@ -50,17 +50,17 @@ Say how many of the answers given may be wrong, and the eval picks the lowest th
 | 5% | 0.94 | 316 of 1,560, 14 wrong (4.4%) | 293 of 1,520, 13 wrong (4.4%) |
 | 10% | 0.89 | 603 of 1,560, 56 wrong (9.3%) | 509 of 1,520, 31 wrong (6.1%) |
 
-One split can be lucky, so the needs were halved in 1,000 ways and the same rule applied to each:
+One split can be lucky, so the needs were halved in 1,000 ways, the split above included, and the same rule applied to each:
 
-| Wrong answers allowed | Splits in which the second half kept to it | Wrong in the middle split | Wrong in the worst twentieth |
+| Wrong answers allowed | Splits in which the second half kept to it | Wrong in half of the splits | Wrong in the worst twentieth |
 | --- | --- | --- | --- |
-| 2% | 358 | 2.7% | 6.9% or more |
-| 5% | 512 | 4.6% | 11.3% or more |
-| 10% | 550 | 9.7% | 18.2% or more |
+| 2% | 358 | 2.7% or more | 6.9% or more |
+| 5% | 512 | 4.6% or more | 11.3% or more |
+| 10% | 550 | 9.7% or more | 18.2% or more |
 
-**A single threshold chosen this way keeps its promise about half of the time.** At 2% it did so only in the 358 splits where the rule gave up on meaning and picked 1.00, which answers nothing but the same words. That is the baseline for [#4](https://github.com/kamalesansam/semantic-cache/issues/4), which learns a threshold for each stored question.
+**A single threshold chosen this way kept to its target in about half of the splits at 5% and 10%, and in about a third at 2%.** At 2% those were exactly the 358 splits where the rule gave up on meaning and picked 1.00, which answers nothing but the same words, and in 24 of them the second half got no cached answer at all. That is the baseline for [#4](https://github.com/kamalesansam/semantic-cache/issues/4), which learns a threshold for each stored question.
 
-The needs are split, not the questions, so no need is on both sides. The 39 needs in the cache and the 38 outside it are halved separately, and both halves meet the same cache. The seed (1), the three targets, the rule and the 1,000 extra seeds were fixed before any of these figures was seen.
+The needs are split, not the questions, so no need is on both sides. The 39 needs in the cache and the 38 outside it are halved separately, and both halves meet the same cache. The seed (1), the three targets, the rule and the seeds of the 1,000 splits were fixed before any of these figures was seen.
 
 ## Use it
 
