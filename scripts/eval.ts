@@ -12,14 +12,16 @@
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { chooseLine, summarise, wrongShare, type Draw } from "../src/core/choose.ts";
 import { exactKey } from "../src/core/normalize.ts";
-import { keep, tally, type Match } from "../src/core/outcomes.ts";
+import { addTallies, keep, tally, type Match } from "../src/core/outcomes.ts";
 import { pack, unpack } from "../src/core/pack.ts";
 import type { Question, Questions } from "../src/core/questions.ts";
 import { compareResults } from "../src/core/reproduce.ts";
+import { splitNeeds } from "../src/core/split.ts";
 import { VectorIndex, type Neighbour } from "../src/core/vector-index.ts";
 import type { PageData } from "../src/page-data.ts";
-import type { Pair, Results } from "../src/results.ts";
+import type { Half, Pair, Results } from "../src/results.ts";
 import {
   BROWSER_DTYPE,
   DATASET,
@@ -34,6 +36,11 @@ import {
 const START_LINE = 0.9;
 const LINES = Array.from({ length: 51 }, (_, i) => (50 + i) / 100);
 const PROFILE_FLOOR = 35;
+
+/** Fixed before any figure of the choice was seen, and not tuned since. */
+const SPLIT_SEED = 1;
+const TARGETS = [0.02, 0.05, 0.1];
+const DRAWS = 1000;
 
 /** Picked by hand to show each outcome. The profile and the tallies hold every question. */
 const DAY_BOOK = [
@@ -148,6 +155,39 @@ const pairs = DAY_BOOK.map((text): Pair => {
   };
 });
 
+/** One tally for each need at each line, so that a half is a sum and no question is counted again. */
+const byNeed = needs.map((_, need) => {
+  const own = matches.filter((__, i) => asked[i]![1] === need);
+  return LINES.map((line) => tally(own, line));
+});
+
+/** The tallies of each half when the needs are split with this seed. */
+function halves(seed: number): { tuning: Half; report: Half } {
+  const split = splitNeeds(needs.length, inStore, seed);
+  const half = (side: ReadonlySet<number>): Half => {
+    const parts = [...side].map((need) => byNeed[need]!);
+    const lines = LINES.map((line, i) =>
+      addTallies(
+        parts.map((p) => p[i]!),
+        line,
+      ),
+    );
+    return { needs: side.size, asked: lines[0]!.asked, lines };
+  };
+  return { tuning: half(split.tuning), report: half(split.report) };
+}
+
+/** The line one half chooses for a target, and the wrong share the other half then gets. */
+function draw({ tuning, report }: { tuning: Half; report: Half }, target: number): Draw {
+  const chosen = chooseLine(tuning.lines, target);
+  if (!chosen) throw new Error(`no line keeps wrong answers within ${target}`);
+  const line = chosen.threshold;
+  return { line, wrong: wrongShare(report.lines.find((t) => t.threshold === line)!) };
+}
+
+const split = halves(SPLIT_SEED);
+const draws = Array.from({ length: DRAWS }, (_, i) => halves(i + 1));
+
 const results: Results = {
   measuredOn: new Date().toISOString().slice(0, 10),
   data: { name: DATASET.name, commit: DATASET.commit, licence: DATASET.licence },
@@ -167,6 +207,19 @@ const results: Results = {
     otherSide: matches.filter(
       (m, i) => m.similarity >= START_LINE !== inBrowser[i]!.similarity >= START_LINE,
     ).length,
+  },
+  choice: {
+    seed: SPLIT_SEED,
+    ...split,
+    draws: DRAWS,
+    picks: TARGETS.map((target) => ({
+      target,
+      line: draw(split, target).line,
+      ...summarise(
+        draws.map((d) => draw(d, target)),
+        target,
+      ),
+    })),
   },
   dayBook: pairs.sort((a, b) => b.similarity - a.similarity),
   example: {
