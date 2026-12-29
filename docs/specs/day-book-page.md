@@ -41,13 +41,13 @@ Numbers written as {name} are filled by the build from `results/results.json`. Q
 - Over the line: "Over your line: {right} right answers and {wrong} wrong ones." Under it: "Under your line: {missed} right answers never given, and {stopped} wrong ones stopped."
 - Table headers: Line, From the cache, Wrong, of those, Right but not given. Rows: 0.95, 0.90, 0.85, 0.80, 0.70.
 - The dataset holds questions and no answers. It labels each question with the need behind it, so here a stored answer counts as right when both questions have the same label. Some labels overlap: "How do I reset my PIN?" and "How can I reset my PIN?" carry different ones, so some of the wrong answers near the top are the labels' doing.
-- The cache was filled with only {stored-needs} of the dataset's {needs} kinds of question, on purpose. So {unanswerable} of the {asked} test questions ask for something it has never answered, as new questions do. That choice weighs on the figures: at {line}, {wrong-on-new} of the {wrong} wrong answers went to those. The page starts at {line}, a round number that nobody tuned.
+- The cache was filled with only {stored-needs} of the dataset's {needs} kinds of question, on purpose. So {unanswerable} of the {asked} test questions ask for something it has never answered, as new questions do. That choice weighs on the figures: at {line}, {wrong-on-new} of the {wrong} wrong answers went to those. The page starts at {line}, a round number. The next section chooses one by measurement.
 - One command, npm run eval, rebuilds every figure from the pinned data and model, and each pull request checks it. The build of the model that a browser can load reads likeness a little lower: at {line} it answers {browser-hits} questions from the cache, where the full one answers {hits}.
 - h2: What a cache saves, and what it risks
 - People ask a support desk the same things in different words. Each time an app hands one to a language model, it waits for the answer and pays for it again. A cache that needs the exact words hardly helps: only {exact} of these {asked} questions had been asked in the same words before.
 - Matching by meaning catches far more, and it brings a risk an ordinary cache does not have. It can hand over the answer to a different question. That answer arrives fast and looks like any other. So a semantic cache needs two figures, how much it answers and how much of that is wrong, and one is worth little without the other.
 - h2: What comes next
-- Rows: "The cache, measured at every line" Shipped. "Choose the line by measurement" Next. "Forget old answers" Next. "A line for each stored question" Next. "Time and money saved" Next. Each links its issue or pull request.
+- Rows: "The cache, measured at every line" Shipped. "Choose the line by measurement" Shipped. "Forget old answers" Next. "A line for each stored question" Next. "Time and money saved" Next. Each links its issue or pull request.
 - Button: See the source
 - Credit: A project by Sam Kamalesan. Code: MIT. Questions: BANKING77 by PolyAI, CC BY 4.0, changed only by removing extra spaces. Model: all-MiniLM-L6-v2, Apache 2.0.
 
@@ -82,7 +82,7 @@ JS: 30 KB gzipped on first view. Images: none on first view. On first use: the q
 
 ## Out of scope
 
-Choosing the line, eviction, learned lines, prices: issues 2 to 5.
+Eviction, learned lines, prices: issues 3 to 5. Choosing the line has its own spec, `choose-the-line.md`.
 
 ## Decisions taken
 

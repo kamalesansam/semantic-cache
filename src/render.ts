@@ -1,5 +1,6 @@
 import { tally, type Tally } from "./core/outcomes.ts";
-import type { Pair, Results } from "./results.ts";
+import { wrongShare } from "./core/choose.ts";
+import type { Half, Pair, Results } from "./results.ts";
 
 /**
  * Everything the line changes, as text and HTML. The build writes the page with these functions
@@ -26,11 +27,12 @@ export const needText = (need: string): string => need.replaceAll("_", " ").toLo
 
 const quoted = (text: string): string => `<span data-quoted>${escapeHtml(text)}</span>`;
 
-export function lineTally(results: Results, line: number): Tally {
-  const found = results.lines.find((t) => Math.abs(t.threshold - line) < 0.001);
+export function tallyAt(lines: readonly Tally[], line: number): Tally {
+  const found = lines.find((t) => Math.abs(t.threshold - line) < 0.001);
   if (!found) throw new Error(`no measurement at ${line}`);
   return found;
 }
+export const lineTally = (results: Results, line: number): Tally => tallyAt(results.lines, line);
 
 export type Verdict = "right" | "wrong" | "model" | "needless";
 
@@ -127,6 +129,68 @@ export function tableRows(results: Results): string {
     const { asked, hits, wrong, missed } = lineTally(results, line);
     return `<tr><th scope="row">${line.toFixed(2)}</th><td>${count(hits)}<span>${percent(hits, asked)}</span></td><td>${count(wrong)}<span>${percent(wrong, hits)}</span></td><td>${count(missed)}</td></tr>`;
   }).join("\n");
+}
+
+/** The drawing of the choice stops here: over half of the answers wrong is past any use. */
+const CURVE_TOP = 0.55;
+
+/** Where a half stands on the drawing at a line, in percent from the left and from the top. */
+export function curvePoint(half: Half, line: number): { x: number; y: number } {
+  const at = tallyAt(half.lines, line);
+  return { x: (100 * at.hits) / at.asked, y: 100 * (1 - wrongShare(at) / CURVE_TOP) };
+}
+
+/** Answers given against the share of them that is wrong, from a line of 1.00 to 0.50, one stroke for each half. */
+export function curveSvg({ choice }: Results): string {
+  const path = (half: Half): string =>
+    half.lines
+      .map(({ threshold }) => curvePoint(half, threshold))
+      .map(({ x, y }, i) => `${i === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`)
+      .join("");
+  return `<svg class="curve-strokes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="stroke-tuning" d="${path(choice.tuning)}"/><path class="stroke-report" d="${path(choice.report)}"/></svg>`;
+}
+
+/** The scale up the side of the drawing. */
+export const curveAxis = (): string =>
+  [0.4, 0.2, 0]
+    .map(
+      (share) =>
+        `<span style="top:${(100 * (1 - share / CURVE_TOP)).toFixed(2)}%">${100 * share}%</span>`,
+    )
+    .join("");
+
+export const curveMark = (half: Half, line: number): string => {
+  const { x, y } = curvePoint(half, line);
+  return `left:${x.toFixed(2)}%;top:${y.toFixed(2)}%`;
+};
+
+export function curveText({ choice }: Results, line: number): string {
+  const [tuning, report] = [choice.tuning, choice.report].map((half) => {
+    const { asked, hits, wrong } = tallyAt(half.lines, line);
+    return [percent(hits, asked), percent(wrong, hits)];
+  }) as [string[], string[]];
+  return `At your line of ${line.toFixed(2)}: the first half got ${tuning[0]} answered and ${tuning[1]} of those wrong. The second half got ${report[0]} and ${report[1]}.`;
+}
+
+export const pickButtons = ({ choice }: Results): string =>
+  choice.picks
+    .map(
+      ({ line }) =>
+        `<button class="textbtn num" type="button" data-move="${line}" disabled>Move to ${line.toFixed(2)}</button>`,
+    )
+    .join("\n");
+
+export function pickRows({ choice }: Results): string {
+  const cell = (half: Half, line: number): string => {
+    const { hits, wrong } = tallyAt(half.lines, line);
+    return `<td>${percent(wrong, hits)}<span>${count(wrong)} of ${count(hits)}</span></td>`;
+  };
+  return choice.picks
+    .map(
+      ({ target, line }) =>
+        `<tr><th scope="row">${100 * target}%</th><td>${line.toFixed(2)}</td>${cell(choice.tuning, line)}${cell(choice.report, line)}</tr>`,
+    )
+    .join("\n");
 }
 
 export interface Lookup {

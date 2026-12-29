@@ -52,6 +52,7 @@ Questions in the day-book are 16 px at 600, stored ones 16 px at 400. Fallbacks 
 - **Ditto mark.** Two slanted strokes, 2.5 px, drawn. Reused and right: the mark. Reused and wrong: the mark with a stroke through it. Sent to the model: no mark, an empty cell.
 - **Day-book row.** Mark, the two questions, likeness, verdict. Hairlines between rows. The ruled line is a 3 px stroke across the whole book with its value at the right end.
 - **Profile.** One 6 px row for each hundredth of likeness from 0.99 down to 0.35. Right is a solid bar from the axis, wrong a hollow bar that follows it. Each question has the same width. The drawing opens a 17 px gap at the line, and the ruled line lies in the gap, so it covers no row.
+- **Curve.** Answers given across, the wrong share of them up, one 2 px stroke for each half of the questions: dashed for the half that chose, solid for the half that checked. `--curve` tall. A 12 px square on each stroke marks the visitor's line, hollow on the dashed one and solid on the other, the hollow one on top.
 - **Steps.** An h3 and its result, three times, each in space held for its longest state.
 - **Input.** 48 px tall, 1 px ink border, 2 px when the entry is refused. Label above.
 - **Primary button, text button.** base.css.
@@ -80,8 +81,8 @@ One breakpoint: wide from 960 px across and 600 px tall. Under it the phone layo
 
 Tokens: canary #f3eecb, olive black #30331a, violet #7435c4 for buttons and rings only, Sorts Mill Goudy 400, Radio Canada 400 and 600, square corners, no shadow.
 
-- "Add the trade-off curve under the profile: ink strokes on paper, the visitor's line marked on it, no new colour."
-- "Add a row to the table with the chosen line. Say in words why it was chosen."
+- "Add a third stroke to the curve: a new dash, no new colour, its own mark and a line in the key."
+- "Add a target to the choice: a row in its table and a button that moves the line."
 - "Add an outcome to the day-book: a new form of the ditto mark, here and in `src/render.ts` first."
 
 Before handing off: move the slider end to end at 360 px, and look at the last line of the page above the rail.

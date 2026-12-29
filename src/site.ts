@@ -1,5 +1,9 @@
 import {
   count,
+  curveAxis,
+  curveMark,
+  curveSvg,
+  curveText,
   dayBookRows,
   escapeHtml,
   exactText,
@@ -9,14 +13,21 @@ import {
   nearestRows,
   overText,
   percent,
+  pickButtons,
+  pickRows,
   profileAxis,
   profileSvg,
   rowsOver,
   tableRows,
+  tallyAt,
   underText,
   type Lookup,
 } from "./render.ts";
+import { wrongShare } from "./core/choose.ts";
 import type { Results } from "./results.ts";
+
+/** The target the page tells its story with: one wrong answer in twenty. */
+const TOLD = 0.05;
 
 export const exampleLookup = ({ example }: Results): Lookup => ({
   exact: false,
@@ -45,6 +56,11 @@ export function siteSlots(results: Results, modelMegabytes: number): Record<stri
   const lowestRight = Math.min(...profile.filter((p) => p.right > 0).map((p) => p.from));
   const highestWrong = Math.max(...profile.filter((p) => p.wrong > 0).map((p) => p.from));
 
+  const { tuning, report, picks, draws } = results.choice;
+  const told = picks.find((p) => p.target === TOLD)!;
+  const strict = picks[0]!;
+  const reportWrong = (at: number): number => wrongShare(tallyAt(report.lines, at));
+
   const claims: [string, boolean][] = [
     ["right and wrong matches overlap", lowestRight < highestWrong - 0.2],
     ["every second need is stored", storedNeeds === Math.ceil(needs / 2)],
@@ -62,6 +78,9 @@ export function siteSlots(results: Results, modelMegabytes: number): Record<stri
       "the day-book shows all four outcomes at the starting line",
       new Set(dayBookRows(results.dayBook, line).match(/data-verdict="\w+"/g)).size === 4,
     ],
+    ["the told line held its target on the second half", reportWrong(told.line) <= told.target],
+    ["the strictest line did not", reportWrong(strict.line) > strict.target],
+    ["the target is no guarantee", told.held < 0.9 * draws && told.high > 2 * told.target],
   ];
   const broken = claims.filter(([, holds]) => !holds).map(([claim]) => claim);
   if (broken.length > 0)
@@ -96,6 +115,24 @@ export function siteSlots(results: Results, modelMegabytes: number): Record<stri
     over: overText(at),
     under: underText(at),
     table: tableRows(results),
+    target: `${100 * told.target}%`,
+    chosen: told.line.toFixed(2),
+    "report-wrong": percent(reportWrong(told.line), 1),
+    "tuning-asked": count(tuning.asked),
+    "report-asked": count(report.asked),
+    "strict-target": `${100 * strict.target}%`,
+    "strict-wrong": percent(reportWrong(strict.line), 1),
+    draws: count(draws),
+    held: count(told.held),
+    median: percent(told.median, 1),
+    high: percent(told.high, 1),
+    curve: curveSvg(results),
+    "curve-axis": curveAxis(),
+    "curve-text": curveText(results, line),
+    "tuning-mark": curveMark(tuning, line),
+    "report-mark": curveMark(report, line),
+    "pick-buttons": pickButtons(results),
+    "pick-rows": pickRows(results),
   };
 }
 

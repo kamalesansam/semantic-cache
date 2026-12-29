@@ -419,6 +419,97 @@ div.prose {
   background: var(--fg);
 }
 
+/* The choice: two strokes, one for each half, and a square mark on each at the visitor's line. */
+.curve {
+  display: grid;
+  gap: var(--s2);
+}
+
+.curve-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+}
+
+.curve-key svg {
+  margin-inline-end: var(--s1);
+  vertical-align: middle;
+}
+
+.stroke-tuning,
+.stroke-report {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.stroke-tuning {
+  stroke-dasharray: 5 4;
+}
+
+.axis-name,
+.curve-axis,
+.curve-foot {
+  font-size: var(--fs-small);
+  line-height: 1;
+}
+
+.axis-foot {
+  text-align: right;
+}
+
+.curve-drawing {
+  display: grid;
+  grid-template-columns: var(--axis) minmax(0, 1fr);
+  gap: var(--s1) 0;
+}
+
+.curve-axis,
+.curve-plot {
+  position: relative;
+  height: var(--curve);
+}
+
+.curve-axis span {
+  position: absolute;
+  transform: translateY(-50%);
+}
+
+.curve-plot {
+  border: solid var(--fg);
+  border-width: 0 0 var(--hairline) var(--hairline);
+}
+
+.curve-strokes {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.curve-mark {
+  position: absolute;
+  width: var(--point);
+  height: var(--point);
+  border: 2px solid var(--fg);
+  transform: translate(-50%, -50%);
+}
+
+.mark-report {
+  background: var(--fg);
+}
+
+.curve-foot {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+}
+
+.curve .caption:last-child {
+  min-height: calc(4 * var(--lh-ui) * var(--fs-label));
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -566,5 +657,9 @@ footer p {
 
   .profile .caption {
     min-height: 0;
+  }
+
+  .curve .caption:last-child {
+    min-height: calc(2 * var(--lh-ui) * var(--fs-label));
   }
 }
