@@ -5,6 +5,8 @@ import { keep } from "./core/outcomes.ts";
 import type { VectorIndex } from "./core/vector-index.ts";
 import type { PageData } from "./page-data.ts";
 import {
+  curveMark,
+  curveText,
   exactText,
   lineHtml,
   lineTally,
@@ -49,6 +51,10 @@ function drawLine(): void {
   byId("under").textContent = underText(at);
   byId("profile-plot").style.setProperty("--over", String(rowsOver(line)));
   byId("profile-axis").innerHTML = profileAxis(line);
+  const { tuning, report } = results.choice;
+  byId("tuning-mark").style.cssText = curveMark(tuning, line);
+  byId("report-mark").style.cssText = curveMark(report, line);
+  byId("curve-text").textContent = curveText(results, line);
 
   const rows = [...dayBook.querySelectorAll<HTMLElement>(".entry")];
   const similarities = rows.map((row) => Number(row.dataset["likeness"]));
@@ -67,6 +73,15 @@ slider.addEventListener("input", () => {
   line = Number(slider.value) / 100;
   drawLine();
 });
+
+for (const button of byId("picks").querySelectorAll<HTMLButtonElement>("button")) {
+  button.disabled = false;
+  button.addEventListener("click", () => {
+    line = Number(button.dataset["move"]);
+    slider.value = String(Math.round(line * 100));
+    drawLine();
+  });
+}
 
 for (const [i, row] of [...dayBook.querySelectorAll<HTMLElement>(".entry")].entries())
   row.style.setProperty("--row", String(i));

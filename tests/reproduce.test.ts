@@ -28,3 +28,12 @@ test("another nearest question in the day-book is a problem, and so is an edited
   edited.profile[0]!.right += 1;
   expect(compareResults(edited, read()).problems.length).toBeGreaterThan(0);
 });
+
+test("another chosen line is a problem, and so are halvings that turned out differently", () => {
+  const moved = read();
+  moved.choice.picks[1]!.line = 0.93;
+  expect(compareResults(read(), moved).problems[0]).toContain("the choice was");
+  const luckier = read();
+  luckier.choice.picks[1]!.held += TOLERANCE.draws + 1;
+  expect(compareResults(read(), luckier).problems[0]).toContain("target of 0.05");
+});

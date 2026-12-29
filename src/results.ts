@@ -9,6 +9,27 @@ export interface Pair {
   similarity: number;
 }
 
+/** One half of the needs: the tally of its questions at every line. */
+export interface Half {
+  needs: number;
+  asked: number;
+  lines: Tally[];
+}
+
+/** The line chosen for one target, and how the same rule did over many halvings. */
+export interface Pick {
+  /** The share of the answers given that may be wrong. */
+  target: number;
+  line: number;
+  /** Halvings in which the report half stayed within the target. */
+  held: number;
+  /** Halvings in which the rule fell back to 1.00, where only the same words are answered. */
+  exactOnly: number;
+  /** The report half's wrong share in the middle halving, and the share that one halving in twenty reaches. */
+  median: number;
+  high: number;
+}
+
 /** results/results.json, written by scripts/eval.ts. Every number on the page and in the README comes from it. */
 export interface Results {
   measuredOn: string;
@@ -36,6 +57,15 @@ export interface Results {
     lines: Tally[];
     /** Questions that end on the other side of the starting line than they do at full precision. */
     otherSide: number;
+  };
+  /** A line chosen on half of the needs and checked on the other half. */
+  choice: {
+    seed: number;
+    tuning: Half;
+    report: Half;
+    /** How many ways the needs were halved, this seed included, to see how often a target holds. */
+    draws: number;
+    picks: Pick[];
   };
   /** The eight rows of the day-book, the most alike first. */
   dayBook: Pair[];

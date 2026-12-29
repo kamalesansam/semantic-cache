@@ -4,9 +4,16 @@ import type { Tally } from "./outcomes.ts";
 /**
  * How far a fresh run may sit from the committed one. ONNX Runtime uses different instructions on
  * different processors, so a question whose similarity lies on a line can fall to its other side.
- * The 8-bit build differs more between processors than full precision does.
+ * The 8-bit build differs more between processors than full precision does. One question over a line
+ * can turn a halving that held its target into one that did not, so those counts get room of their own.
  */
-export const TOLERANCE = { full: 3, browser: 40, similarity: 0.0005 } as const;
+export const TOLERANCE = {
+  full: 3,
+  browser: 40,
+  similarity: 0.0005,
+  draws: 25,
+  share: 0.01,
+} as const;
 
 const COUNTS = ["asked", "hits", "wrong", "missed"] as const;
 
@@ -19,6 +26,28 @@ function largestGap(a: readonly Tally[], b: readonly Tally[]): number {
     for (const count of COUNTS) gap = Math.max(gap, Math.abs(line[count] - other[count]));
   }
   return gap;
+}
+
+function compareChoice(committed: Results["choice"], fresh: Results["choice"]): string[] {
+  const fixed = (c: Results["choice"]): string =>
+    JSON.stringify([
+      c.seed,
+      c.draws,
+      c.tuning.needs,
+      c.report.needs,
+      c.picks.map((p) => [p.target, p.line]),
+    ]);
+  if (fixed(committed) !== fixed(fresh))
+    return [`the choice was ${fixed(committed)}, and is ${fixed(fresh)} now`];
+  return committed.picks.flatMap((was, i) => {
+    const now = fresh.picks[i]!;
+    const near =
+      Math.abs(was.held - now.held) <= TOLERANCE.draws &&
+      Math.abs(was.exactOnly - now.exactOnly) <= TOLERANCE.draws &&
+      Math.abs(was.median - now.median) <= TOLERANCE.share &&
+      Math.abs(was.high - now.high) <= TOLERANCE.share;
+    return near ? [] : [`the halvings at a target of ${was.target} are not what was committed`];
+  });
 }
 
 export function compareResults(
@@ -45,6 +74,8 @@ export function compareResults(
     full: Math.max(
       largestGap(committed.lines, fresh.lines),
       Math.abs(committed.wrongOnNew - fresh.wrongOnNew),
+      largestGap(committed.choice.tuning.lines, fresh.choice.tuning.lines),
+      largestGap(committed.choice.report.lines, fresh.choice.report.lines),
     ),
     browser: Math.max(
       largestGap(committed.browser.lines, fresh.browser.lines),
@@ -57,6 +88,7 @@ export function compareResults(
     problems.push(
       `a count differs by ${largest.browser} in the browser's build, over ${TOLERANCE.browser}`,
     );
+  problems.push(...compareChoice(committed.choice, fresh.choice));
   // The committed profile has to be the one the committed tallies describe.
   for (const line of committed.lines) {
     const above = committed.profile.filter((row) => row.from >= line.threshold);

@@ -109,9 +109,44 @@
         </table>
         <div class="prose">
           <p>The dataset holds questions and no answers. It labels each question with the need behind it, so here a stored answer counts as right when both questions have the same label. Some labels overlap: <q data-quoted>How do I reset my PIN?</q> and <q data-quoted>How can I reset my PIN?</q> carry different ones, so some of the wrong answers near the top are the labels' doing.</p>
-          <p>The cache was filled with only <span class="num">{{stored-needs}}</span> of the dataset's <span class="num">{{needs}}</span> kinds of question, on purpose. So <span class="num">{{unanswerable}}</span> of the <span class="num">{{asked}}</span> test questions ask for something it has never answered, as new questions do. That choice weighs on the figures: at <span class="num">{{line}}</span>, <span class="num">{{wrong-on-new}}</span> of the <span class="num">{{wrong}}</span> wrong answers went to those. The page starts at <span class="num">{{line}}</span>, a round number that nobody tuned.</p>
+          <p>The cache was filled with only <span class="num">{{stored-needs}}</span> of the dataset's <span class="num">{{needs}}</span> kinds of question, on purpose. So <span class="num">{{unanswerable}}</span> of the <span class="num">{{asked}}</span> test questions ask for something it has never answered, as new questions do. That choice weighs on the figures: at <span class="num">{{line}}</span>, <span class="num">{{wrong-on-new}}</span> of the <span class="num">{{wrong}}</span> wrong answers went to those. The page starts at <span class="num">{{line}}</span>, a round number. The next section chooses one by measurement.</p>
           <p>One command, npm run eval, rebuilds every figure from the pinned data and model, and each pull request checks it. The build of the model that a browser can load reads likeness a little lower: at <span class="num">{{line}}</span> it answers <span class="num">{{browser-hits}}</span> questions from the cache, where the full one answers <span class="num">{{hits}}</span>.</p>
         </div>
+      </section>
+
+      <section aria-labelledby="choice-title">
+        <h2 id="choice-title">Where to draw the line</h2>
+        <p class="prose">Say you can accept one wrong answer in twenty. The test questions were split into two halves, so that no kind of question is in both. The first half chose the line: the lowest one, since a lower line answers more, that kept wrong answers within <span class="num">{{target}}</span>. That is <span class="num">{{chosen}}</span>. Then the second half, which had no say, was measured at that line, and <span class="num">{{report-wrong}}</span> of its answers were wrong.</p>
+        <figure class="curve" aria-labelledby="curve-text">
+          <ul class="curve-key caption">
+            <li><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path class="stroke-tuning" d="M0 8H13M27 8H40"/><rect class="key-hollow" x="13" y="1" width="14" height="14"/></svg>First half chose: <span class="num">{{tuning-asked}}</span> questions</li>
+            <li><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path class="stroke-report" d="M0 8H40"/><rect class="key-solid" x="16" y="4" width="8" height="8"/></svg>Second half checked: <span class="num">{{report-asked}}</span> questions</li>
+          </ul>
+          <p class="axis-name">Wrong, of the answers given</p>
+          <div class="curve-drawing" aria-hidden="true">
+            <div class="curve-axis num">{{curve-axis}}</div>
+            <div class="curve-plot">
+              {{curve}}
+              <span class="curve-mark mark-tuning" id="tuning-mark" style="{{tuning-mark}}"></span>
+              <span class="curve-mark mark-report" id="report-mark" style="{{report-mark}}"></span>
+            </div>
+            <div class="curve-foot num"><span>0%</span><span>50%</span><span>100%</span></div>
+          </div>
+          <p class="axis-name axis-foot">Answered from the cache</p>
+          <p class="caption num" id="curve-text">{{curve-text}}</p>
+        </figure>
+        <div class="links" id="picks">
+          {{pick-buttons}}
+        </div>
+        <table>
+          <thead>
+            <tr><th scope="col">Wrong allowed</th><th scope="col">Line chosen</th><th scope="col">Wrong, first half</th><th scope="col">Wrong, second half</th></tr>
+          </thead>
+          <tbody>
+            {{pick-rows}}
+          </tbody>
+        </table>
+        <p class="prose">A target is not a guarantee. At <span class="num">{{strict-target}}</span> the second half went over, with <span class="num">{{strict-wrong}}</span> wrong. To see how much of this is luck, the questions were halved in <span class="num">{{draws}}</span> different ways. With a line chosen for <span class="num">{{target}}</span>, the second half stayed within it in <span class="num">{{held}}</span> of them. Half of the time <span class="num">{{median}}</span> or more were wrong, and one time in twenty <span class="num">{{high}}</span> or more. So a target is an aim, and a line needs checking on your own questions.</p>
       </section>
 
       <section aria-labelledby="why-title">
@@ -126,7 +161,7 @@
         <h2 id="next-title">What comes next</h2>
         <ul class="roadmap">
           <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/1">The cache, measured at every line</a><span>Shipped</span></li>
-          <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/2">Choose the line by measurement</a><span>Next</span></li>
+          <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/2">Choose the line by measurement</a><span>Shipped</span></li>
           <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/3">Forget old answers</a><span>Next</span></li>
           <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/4">A line for each stored question</a><span>Next</span></li>
           <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/5">Time and money saved</a><span>Next</span></li>

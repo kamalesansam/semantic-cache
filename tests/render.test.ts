@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { chooseLine } from "../src/core/choose.ts";
+import { addTallies } from "../src/core/outcomes.ts";
 import {
+  curvePoint,
+  curveSvg,
   dayBookRows,
   likeness,
   lineHtml,
@@ -92,4 +96,22 @@ test("a question on the line is not called over it, and one of a thing is not ma
 
 test("a question in the same words is answered at every line", () => {
   for (const { hits } of results.lines) expect(hits).toBeGreaterThanOrEqual(results.exact.hits);
+});
+
+test("the two halves are the whole, and each pick is the lowest line within its target", () => {
+  const { tuning, report, picks } = results.choice;
+  for (const [i, whole] of results.lines.entries())
+    expect(addTallies([tuning.lines[i]!, report.lines[i]!], whole.threshold)).toEqual(whole);
+  for (const { target, line } of picks)
+    expect(chooseLine(tuning.lines, target)?.threshold).toBe(line);
+});
+
+test("each mark lies on its own stroke at every line", () => {
+  const paths = curveSvg(results).match(/ d="[^"]+"/g)!;
+  for (const [i, half] of [results.choice.tuning, results.choice.report].entries())
+    for (const { threshold } of half.lines) {
+      const { x, y } = curvePoint(half, threshold);
+      expect(paths[i]).toContain(`${x.toFixed(2)} ${y.toFixed(2)}`);
+      expect(y).toBeGreaterThanOrEqual(0);
+    }
 });

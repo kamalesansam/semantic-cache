@@ -1,5 +1,5 @@
 {
-  "measuredOn": "2026-12-28",
+  "measuredOn": "2026-12-29",
   "data": {
     "name": "BANKING77",
     "commit": "57ec275d8078af65b7731c2a98be812d844a6d6b",
@@ -1068,6 +1068,762 @@
       }
     ],
     "otherSide": 72
+  },
+  "choice": {
+    "seed": 1,
+    "tuning": {
+      "needs": 39,
+      "asked": 1560,
+      "lines": [
+        {
+          "threshold": 0.5,
+          "asked": 1560,
+          "hits": 1515,
+          "wrong": 759,
+          "missed": 0
+        },
+        {
+          "threshold": 0.51,
+          "asked": 1560,
+          "hits": 1510,
+          "wrong": 754,
+          "missed": 0
+        },
+        {
+          "threshold": 0.52,
+          "asked": 1560,
+          "hits": 1505,
+          "wrong": 749,
+          "missed": 0
+        },
+        {
+          "threshold": 0.53,
+          "asked": 1560,
+          "hits": 1498,
+          "wrong": 742,
+          "missed": 0
+        },
+        {
+          "threshold": 0.54,
+          "asked": 1560,
+          "hits": 1492,
+          "wrong": 736,
+          "missed": 0
+        },
+        {
+          "threshold": 0.55,
+          "asked": 1560,
+          "hits": 1485,
+          "wrong": 729,
+          "missed": 0
+        },
+        {
+          "threshold": 0.56,
+          "asked": 1560,
+          "hits": 1478,
+          "wrong": 722,
+          "missed": 0
+        },
+        {
+          "threshold": 0.57,
+          "asked": 1560,
+          "hits": 1468,
+          "wrong": 712,
+          "missed": 0
+        },
+        {
+          "threshold": 0.58,
+          "asked": 1560,
+          "hits": 1460,
+          "wrong": 704,
+          "missed": 0
+        },
+        {
+          "threshold": 0.59,
+          "asked": 1560,
+          "hits": 1452,
+          "wrong": 696,
+          "missed": 0
+        },
+        {
+          "threshold": 0.6,
+          "asked": 1560,
+          "hits": 1441,
+          "wrong": 685,
+          "missed": 0
+        },
+        {
+          "threshold": 0.61,
+          "asked": 1560,
+          "hits": 1427,
+          "wrong": 672,
+          "missed": 1
+        },
+        {
+          "threshold": 0.62,
+          "asked": 1560,
+          "hits": 1408,
+          "wrong": 654,
+          "missed": 2
+        },
+        {
+          "threshold": 0.63,
+          "asked": 1560,
+          "hits": 1390,
+          "wrong": 636,
+          "missed": 2
+        },
+        {
+          "threshold": 0.64,
+          "asked": 1560,
+          "hits": 1376,
+          "wrong": 624,
+          "missed": 4
+        },
+        {
+          "threshold": 0.65,
+          "asked": 1560,
+          "hits": 1361,
+          "wrong": 611,
+          "missed": 6
+        },
+        {
+          "threshold": 0.66,
+          "asked": 1560,
+          "hits": 1342,
+          "wrong": 592,
+          "missed": 6
+        },
+        {
+          "threshold": 0.67,
+          "asked": 1560,
+          "hits": 1326,
+          "wrong": 577,
+          "missed": 7
+        },
+        {
+          "threshold": 0.68,
+          "asked": 1560,
+          "hits": 1303,
+          "wrong": 555,
+          "missed": 8
+        },
+        {
+          "threshold": 0.69,
+          "asked": 1560,
+          "hits": 1279,
+          "wrong": 531,
+          "missed": 8
+        },
+        {
+          "threshold": 0.7,
+          "asked": 1560,
+          "hits": 1258,
+          "wrong": 513,
+          "missed": 11
+        },
+        {
+          "threshold": 0.71,
+          "asked": 1560,
+          "hits": 1230,
+          "wrong": 488,
+          "missed": 14
+        },
+        {
+          "threshold": 0.72,
+          "asked": 1560,
+          "hits": 1197,
+          "wrong": 459,
+          "missed": 18
+        },
+        {
+          "threshold": 0.73,
+          "asked": 1560,
+          "hits": 1159,
+          "wrong": 425,
+          "missed": 22
+        },
+        {
+          "threshold": 0.74,
+          "asked": 1560,
+          "hits": 1133,
+          "wrong": 401,
+          "missed": 24
+        },
+        {
+          "threshold": 0.75,
+          "asked": 1560,
+          "hits": 1107,
+          "wrong": 377,
+          "missed": 26
+        },
+        {
+          "threshold": 0.76,
+          "asked": 1560,
+          "hits": 1074,
+          "wrong": 351,
+          "missed": 33
+        },
+        {
+          "threshold": 0.77,
+          "asked": 1560,
+          "hits": 1050,
+          "wrong": 333,
+          "missed": 39
+        },
+        {
+          "threshold": 0.78,
+          "asked": 1560,
+          "hits": 1018,
+          "wrong": 305,
+          "missed": 43
+        },
+        {
+          "threshold": 0.79,
+          "asked": 1560,
+          "hits": 976,
+          "wrong": 276,
+          "missed": 56
+        },
+        {
+          "threshold": 0.8,
+          "asked": 1560,
+          "hits": 941,
+          "wrong": 251,
+          "missed": 66
+        },
+        {
+          "threshold": 0.81,
+          "asked": 1560,
+          "hits": 901,
+          "wrong": 220,
+          "missed": 75
+        },
+        {
+          "threshold": 0.82,
+          "asked": 1560,
+          "hits": 856,
+          "wrong": 187,
+          "missed": 87
+        },
+        {
+          "threshold": 0.83,
+          "asked": 1560,
+          "hits": 821,
+          "wrong": 166,
+          "missed": 101
+        },
+        {
+          "threshold": 0.84,
+          "asked": 1560,
+          "hits": 781,
+          "wrong": 143,
+          "missed": 118
+        },
+        {
+          "threshold": 0.85,
+          "asked": 1560,
+          "hits": 743,
+          "wrong": 121,
+          "missed": 134
+        },
+        {
+          "threshold": 0.86,
+          "asked": 1560,
+          "hits": 698,
+          "wrong": 101,
+          "missed": 159
+        },
+        {
+          "threshold": 0.87,
+          "asked": 1560,
+          "hits": 661,
+          "wrong": 84,
+          "missed": 179
+        },
+        {
+          "threshold": 0.88,
+          "asked": 1560,
+          "hits": 631,
+          "wrong": 71,
+          "missed": 196
+        },
+        {
+          "threshold": 0.89,
+          "asked": 1560,
+          "hits": 603,
+          "wrong": 56,
+          "missed": 209
+        },
+        {
+          "threshold": 0.9,
+          "asked": 1560,
+          "hits": 549,
+          "wrong": 43,
+          "missed": 250
+        },
+        {
+          "threshold": 0.91,
+          "asked": 1560,
+          "hits": 501,
+          "wrong": 33,
+          "missed": 288
+        },
+        {
+          "threshold": 0.92,
+          "asked": 1560,
+          "hits": 440,
+          "wrong": 30,
+          "missed": 346
+        },
+        {
+          "threshold": 0.93,
+          "asked": 1560,
+          "hits": 373,
+          "wrong": 22,
+          "missed": 405
+        },
+        {
+          "threshold": 0.94,
+          "asked": 1560,
+          "hits": 316,
+          "wrong": 14,
+          "missed": 454
+        },
+        {
+          "threshold": 0.95,
+          "asked": 1560,
+          "hits": 260,
+          "wrong": 10,
+          "missed": 506
+        },
+        {
+          "threshold": 0.96,
+          "asked": 1560,
+          "hits": 198,
+          "wrong": 5,
+          "missed": 563
+        },
+        {
+          "threshold": 0.97,
+          "asked": 1560,
+          "hits": 142,
+          "wrong": 1,
+          "missed": 615
+        },
+        {
+          "threshold": 0.98,
+          "asked": 1560,
+          "hits": 81,
+          "wrong": 1,
+          "missed": 676
+        },
+        {
+          "threshold": 0.99,
+          "asked": 1560,
+          "hits": 31,
+          "wrong": 1,
+          "missed": 726
+        },
+        {
+          "threshold": 1,
+          "asked": 1560,
+          "hits": 4,
+          "wrong": 0,
+          "missed": 752
+        }
+      ]
+    },
+    "report": {
+      "needs": 38,
+      "asked": 1520,
+      "lines": [
+        {
+          "threshold": 0.5,
+          "asked": 1520,
+          "hits": 1499,
+          "wrong": 781,
+          "missed": 1
+        },
+        {
+          "threshold": 0.51,
+          "asked": 1520,
+          "hits": 1490,
+          "wrong": 772,
+          "missed": 1
+        },
+        {
+          "threshold": 0.52,
+          "asked": 1520,
+          "hits": 1481,
+          "wrong": 763,
+          "missed": 1
+        },
+        {
+          "threshold": 0.53,
+          "asked": 1520,
+          "hits": 1478,
+          "wrong": 760,
+          "missed": 1
+        },
+        {
+          "threshold": 0.54,
+          "asked": 1520,
+          "hits": 1472,
+          "wrong": 754,
+          "missed": 1
+        },
+        {
+          "threshold": 0.55,
+          "asked": 1520,
+          "hits": 1466,
+          "wrong": 748,
+          "missed": 1
+        },
+        {
+          "threshold": 0.56,
+          "asked": 1520,
+          "hits": 1452,
+          "wrong": 734,
+          "missed": 1
+        },
+        {
+          "threshold": 0.57,
+          "asked": 1520,
+          "hits": 1445,
+          "wrong": 727,
+          "missed": 1
+        },
+        {
+          "threshold": 0.58,
+          "asked": 1520,
+          "hits": 1433,
+          "wrong": 715,
+          "missed": 1
+        },
+        {
+          "threshold": 0.59,
+          "asked": 1520,
+          "hits": 1421,
+          "wrong": 703,
+          "missed": 1
+        },
+        {
+          "threshold": 0.6,
+          "asked": 1520,
+          "hits": 1410,
+          "wrong": 692,
+          "missed": 1
+        },
+        {
+          "threshold": 0.61,
+          "asked": 1520,
+          "hits": 1389,
+          "wrong": 672,
+          "missed": 2
+        },
+        {
+          "threshold": 0.62,
+          "asked": 1520,
+          "hits": 1379,
+          "wrong": 662,
+          "missed": 2
+        },
+        {
+          "threshold": 0.63,
+          "asked": 1520,
+          "hits": 1364,
+          "wrong": 648,
+          "missed": 3
+        },
+        {
+          "threshold": 0.64,
+          "asked": 1520,
+          "hits": 1343,
+          "wrong": 627,
+          "missed": 3
+        },
+        {
+          "threshold": 0.65,
+          "asked": 1520,
+          "hits": 1322,
+          "wrong": 606,
+          "missed": 3
+        },
+        {
+          "threshold": 0.66,
+          "asked": 1520,
+          "hits": 1297,
+          "wrong": 582,
+          "missed": 4
+        },
+        {
+          "threshold": 0.67,
+          "asked": 1520,
+          "hits": 1269,
+          "wrong": 555,
+          "missed": 5
+        },
+        {
+          "threshold": 0.68,
+          "asked": 1520,
+          "hits": 1241,
+          "wrong": 529,
+          "missed": 7
+        },
+        {
+          "threshold": 0.69,
+          "asked": 1520,
+          "hits": 1214,
+          "wrong": 503,
+          "missed": 8
+        },
+        {
+          "threshold": 0.7,
+          "asked": 1520,
+          "hits": 1177,
+          "wrong": 468,
+          "missed": 10
+        },
+        {
+          "threshold": 0.71,
+          "asked": 1520,
+          "hits": 1149,
+          "wrong": 443,
+          "missed": 13
+        },
+        {
+          "threshold": 0.72,
+          "asked": 1520,
+          "hits": 1117,
+          "wrong": 413,
+          "missed": 15
+        },
+        {
+          "threshold": 0.73,
+          "asked": 1520,
+          "hits": 1079,
+          "wrong": 378,
+          "missed": 18
+        },
+        {
+          "threshold": 0.74,
+          "asked": 1520,
+          "hits": 1042,
+          "wrong": 345,
+          "missed": 22
+        },
+        {
+          "threshold": 0.75,
+          "asked": 1520,
+          "hits": 1002,
+          "wrong": 309,
+          "missed": 26
+        },
+        {
+          "threshold": 0.76,
+          "asked": 1520,
+          "hits": 964,
+          "wrong": 276,
+          "missed": 31
+        },
+        {
+          "threshold": 0.77,
+          "asked": 1520,
+          "hits": 930,
+          "wrong": 246,
+          "missed": 35
+        },
+        {
+          "threshold": 0.78,
+          "asked": 1520,
+          "hits": 895,
+          "wrong": 219,
+          "missed": 43
+        },
+        {
+          "threshold": 0.79,
+          "asked": 1520,
+          "hits": 849,
+          "wrong": 179,
+          "missed": 49
+        },
+        {
+          "threshold": 0.8,
+          "asked": 1520,
+          "hits": 819,
+          "wrong": 156,
+          "missed": 56
+        },
+        {
+          "threshold": 0.81,
+          "asked": 1520,
+          "hits": 798,
+          "wrong": 144,
+          "missed": 65
+        },
+        {
+          "threshold": 0.82,
+          "asked": 1520,
+          "hits": 767,
+          "wrong": 124,
+          "missed": 76
+        },
+        {
+          "threshold": 0.83,
+          "asked": 1520,
+          "hits": 717,
+          "wrong": 98,
+          "missed": 100
+        },
+        {
+          "threshold": 0.84,
+          "asked": 1520,
+          "hits": 681,
+          "wrong": 80,
+          "missed": 118
+        },
+        {
+          "threshold": 0.85,
+          "asked": 1520,
+          "hits": 647,
+          "wrong": 70,
+          "missed": 142
+        },
+        {
+          "threshold": 0.86,
+          "asked": 1520,
+          "hits": 605,
+          "wrong": 56,
+          "missed": 170
+        },
+        {
+          "threshold": 0.87,
+          "asked": 1520,
+          "hits": 575,
+          "wrong": 49,
+          "missed": 193
+        },
+        {
+          "threshold": 0.88,
+          "asked": 1520,
+          "hits": 547,
+          "wrong": 41,
+          "missed": 213
+        },
+        {
+          "threshold": 0.89,
+          "asked": 1520,
+          "hits": 509,
+          "wrong": 31,
+          "missed": 241
+        },
+        {
+          "threshold": 0.9,
+          "asked": 1520,
+          "hits": 468,
+          "wrong": 27,
+          "missed": 278
+        },
+        {
+          "threshold": 0.91,
+          "asked": 1520,
+          "hits": 439,
+          "wrong": 26,
+          "missed": 306
+        },
+        {
+          "threshold": 0.92,
+          "asked": 1520,
+          "hits": 389,
+          "wrong": 20,
+          "missed": 350
+        },
+        {
+          "threshold": 0.93,
+          "asked": 1520,
+          "hits": 343,
+          "wrong": 15,
+          "missed": 391
+        },
+        {
+          "threshold": 0.94,
+          "asked": 1520,
+          "hits": 293,
+          "wrong": 13,
+          "missed": 439
+        },
+        {
+          "threshold": 0.95,
+          "asked": 1520,
+          "hits": 239,
+          "wrong": 10,
+          "missed": 490
+        },
+        {
+          "threshold": 0.96,
+          "asked": 1520,
+          "hits": 181,
+          "wrong": 9,
+          "missed": 547
+        },
+        {
+          "threshold": 0.97,
+          "asked": 1520,
+          "hits": 135,
+          "wrong": 5,
+          "missed": 589
+        },
+        {
+          "threshold": 0.98,
+          "asked": 1520,
+          "hits": 76,
+          "wrong": 4,
+          "missed": 647
+        },
+        {
+          "threshold": 0.99,
+          "asked": 1520,
+          "hits": 24,
+          "wrong": 0,
+          "missed": 695
+        },
+        {
+          "threshold": 1,
+          "asked": 1520,
+          "hits": 1,
+          "wrong": 0,
+          "missed": 718
+        }
+      ]
+    },
+    "draws": 1000,
+    "picks": [
+      {
+        "target": 0.02,
+        "line": 0.97,
+        "held": 358,
+        "exactOnly": 358,
+        "median": 0.027210884353741496,
+        "high": 0.06896551724137931
+      },
+      {
+        "target": 0.05,
+        "line": 0.94,
+        "held": 512,
+        "exactOnly": 0,
+        "median": 0.04609929078014184,
+        "high": 0.1132404181184669
+      },
+      {
+        "target": 0.1,
+        "line": 0.89,
+        "held": 550,
+        "exactOnly": 0,
+        "median": 0.09717314487632508,
+        "high": 0.1816860465116279
+      }
+    ]
   },
   "dayBook": [
     {
