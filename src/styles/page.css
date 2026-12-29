@@ -490,14 +490,30 @@ div.prose {
 
 .curve-mark {
   position: absolute;
-  width: var(--point);
-  height: var(--point);
-  border: 2px solid var(--fg);
   transform: translate(-50%, -50%);
 }
 
+/* A solid square fits inside the hollow one, so both show when the two halves meet. */
+.mark-tuning {
+  width: var(--point-hollow);
+  height: var(--point-hollow);
+  border: 2px solid var(--fg);
+}
+
 .mark-report {
+  width: var(--point-solid);
+  height: var(--point-solid);
   background: var(--fg);
+}
+
+.key-hollow {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+
+.key-solid {
+  fill: var(--fg);
 }
 
 .curve-foot {

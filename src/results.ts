@@ -63,7 +63,7 @@ export interface Results {
     seed: number;
     tuning: Half;
     report: Half;
-    /** How many further ways the needs were halved, to see how often a target holds. */
+    /** How many ways the needs were halved, this seed included, to see how often a target holds. */
     draws: number;
     picks: Pick[];
   };

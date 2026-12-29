@@ -52,7 +52,7 @@ Questions in the day-book are 16 px at 600, stored ones 16 px at 400. Fallbacks 
 - **Ditto mark.** Two slanted strokes, 2.5 px, drawn. Reused and right: the mark. Reused and wrong: the mark with a stroke through it. Sent to the model: no mark, an empty cell.
 - **Day-book row.** Mark, the two questions, likeness, verdict. Hairlines between rows. The ruled line is a 3 px stroke across the whole book with its value at the right end.
 - **Profile.** One 6 px row for each hundredth of likeness from 0.99 down to 0.35. Right is a solid bar from the axis, wrong a hollow bar that follows it. Each question has the same width. The drawing opens a 17 px gap at the line, and the ruled line lies in the gap, so it covers no row.
-- **Curve.** Answers given across, the wrong share of them up, one 2 px stroke for each half of the questions: dashed for the half that chose, solid for the half that checked. `--curve` tall. A 12 px square on each stroke marks the visitor's line, hollow on the dashed one and solid on the other, the hollow one on top.
+- **Curve.** Answers given across, the wrong share of them up, one 2 px stroke for each half of the questions: dashed for the half that chose, solid for the half that checked. `--curve` tall. A square on each stroke marks the visitor's line: hollow and 16 px on the dashed one, solid and 8 px on the other, so that the solid one lies inside the hollow one where they meet. The key shows each square on its stroke.
 - **Steps.** An h3 and its result, three times, each in space held for its longest state.
 - **Input.** 48 px tall, 1 px ink border, 2 px when the entry is refused. Label above.
 - **Primary button, text button.** base.css.

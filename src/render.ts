@@ -169,7 +169,7 @@ export function curveText({ choice }: Results, line: number): string {
     const { asked, hits, wrong } = tallyAt(half.lines, line);
     return [percent(hits, asked), percent(wrong, hits)];
   }) as [string[], string[]];
-  return `At your line of ${line.toFixed(2)}: the first half got ${tuning[0]} answered and ${tuning[1]} of those wrong. The second half got ${report[0]} and ${report[1]}.`;
+  return `The squares mark your line, ${line.toFixed(2)}. The first half got ${tuning[0]} answered and ${tuning[1]} of those wrong. The second half got ${report[0]} and ${report[1]}.`;
 }
 
 export const pickButtons = ({ choice }: Results): string =>

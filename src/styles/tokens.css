@@ -44,5 +44,6 @@
   --profile-gap: 17px;
   --axis: 2.75rem;
   --curve: clamp(15rem, 40vw, 22rem);
-  --point: 12px;
+  --point-hollow: 16px;
+  --point-solid: 8px;
 }
