@@ -11,14 +11,18 @@ import {
   lineTally,
   needText,
   overText,
+  replayFigures,
+  stripPath,
   tableRows,
   underText,
   verdict,
 } from "../src/render.ts";
+import type { ReplayResults } from "../src/replay-results.ts";
 import type { Results } from "../src/results.ts";
 import { fillSlots, siteSlots } from "../src/site.ts";
 
 const results = JSON.parse(readFileSync("results/results.json", "utf8")) as Results;
+const replay = JSON.parse(readFileSync("results/replay.json", "utf8")) as ReplayResults;
 
 test("each verdict follows from the likeness, the labels and the line", () => {
   expect(verdict(0.9, true, 0.9)).toBe("right");
@@ -72,14 +76,14 @@ test("the committed tallies add up", () => {
 });
 
 test("the page fills every slot from the results and leaves none", () => {
-  const html = fillSlots(readFileSync("index.html", "utf8"), siteSlots(results, 30));
+  const html = fillSlots(readFileSync("index.html", "utf8"), siteSlots(results, replay, 30));
   expect(html).not.toMatch(/\{\{|undefined|NaN/);
   expect(html).toContain(tableRows(results));
   expect(() => fillSlots("{{nothing}}", {})).toThrow("no value: nothing");
 });
 
 test("the build stops when the copy's claims are no longer true", () => {
-  expect(() => siteSlots({ ...results, exact: { hits: 2000, wrong: 0 } }, 30)).toThrow(
+  expect(() => siteSlots({ ...results, exact: { hits: 2000, wrong: 0 } }, replay, 30)).toThrow(
     "exact words hardly help",
   );
 });
@@ -121,4 +125,27 @@ test("at 1.00 the caption says where the drawing keeps the answers", () => {
     "Over your line: 5 right answers, all in the same words. The top row counts them.",
   );
   expect(overText(lineTally(results, 0.99))).toMatch(/right answers and 1 wrong one\.$/);
+});
+
+test("a strip has a bar for each block, as tall as its share of the questions", () => {
+  const line = replay.lines.indexOf(0.9);
+  for (const [i, { blocks }] of replay.sizes.entries()) {
+    const heights = [...stripPath(replay, i, 0.9).matchAll(/v-([\d.]+)/g)].map((m) => Number(m[1]));
+    expect(heights).toEqual(blocks[line]!.map((hits) => hits / replay.block));
+  }
+  expect(() => stripPath(replay, 0, 0.123)).toThrow("no line");
+});
+
+test("with no limit, size and age are the same run", () => {
+  const figures = replayFigures(replay, 0.9);
+  const last = replay.sizes.length - 1;
+  expect(replay.sizes[last]!.limit).toBeNull();
+  expect(figures[`age-${last}`]).toBe(figures[`size-${last}`]);
+  expect(figures["size-2"]).toBe("20.2%");
+});
+
+test("the build stops when a smaller cache answers more than a larger one", () => {
+  const odd = structuredClone(replay);
+  odd.sizes[0]!.hits[40] = 9999;
+  expect(() => siteSlots(results, odd, 30)).toThrow("more room never answers fewer");
 });

@@ -30,10 +30,10 @@ import {
   PAGE_DATA_DIR,
   QUESTIONS_PATH,
   RESULTS_PATH,
+  START_LINE,
   VECTORS_DIR,
 } from "./source.ts";
 
-const START_LINE = 0.9;
 const LINES = Array.from({ length: 51 }, (_, i) => (50 + i) / 100);
 const PROFILE_FLOOR = 35;
 

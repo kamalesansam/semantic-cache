@@ -1,3 +1,4 @@
+import type { ReplayResults } from "../replay-results.ts";
 import type { Results } from "../results.ts";
 import type { Tally } from "./outcomes.ts";
 
@@ -6,6 +7,7 @@ import type { Tally } from "./outcomes.ts";
  * different processors, so a question whose similarity lies on a line can fall to its other side.
  * The 8-bit build differs more between processors than full precision does. One question over a line
  * can turn a halving that held its target into one that did not, so those counts get room of their own.
+ * In the replay each answer decides what is stored next, so one question over a line can move others.
  */
 export const TOLERANCE = {
   full: 3,
@@ -13,6 +15,7 @@ export const TOLERANCE = {
   similarity: 0.0005,
   draws: 25,
   share: 0.01,
+  replay: 40,
 } as const;
 
 const COUNTS = ["asked", "hits", "wrong", "missed"] as const;
@@ -115,5 +118,40 @@ export function compareResults(
     JSON.stringify([r.example.asked, r.example.nearest.map((n) => n.stored)]);
   if (nearest(committed) !== nearest(fresh))
     problems.push("the example's nearest questions are not what was committed");
+  return { problems, largest };
+}
+
+export function compareReplays(
+  committed: ReplayResults,
+  fresh: ReplayResults,
+): { problems: string[]; largest: number } {
+  const rules = (r: ReplayResults): string =>
+    JSON.stringify([
+      [r.arrivals, r.needs, r.seed, r.block, r.lines, r.start.line, r.start.orders],
+      [r.sizes, r.ages].map((kept) => kept.map((k) => k.limit)),
+    ]);
+  if (rules(committed) !== rules(fresh))
+    return { problems: ["the replay was made by other rules"], largest: Infinity };
+  const counts = ({ sizes, ages, start }: ReplayResults): number[] =>
+    [
+      ...sizes.map((s) => [s.hits, s.wrong, s.blocks]),
+      ...ages.map((a) => [a.hits, a.wrong]),
+      start.wrongBlocks,
+      start.oldestFirst,
+      start.spread.map((s) => [s.low, s.median, s.high]),
+    ].flat(3);
+  const [was, now] = [counts(committed), counts(fresh)];
+  const largest =
+    was.length === now.length
+      ? was.reduce((gap, n, i) => Math.max(gap, Math.abs(n - now[i]!)), 0)
+      : Infinity;
+  const problems =
+    largest > TOLERANCE.replay
+      ? [`a count of the replay differs by ${largest}, over ${TOLERANCE.replay}`]
+      : [];
+  for (const size of committed.sizes)
+    for (const [i, blocks] of size.blocks.entries())
+      if (blocks.reduce((sum, n) => sum + n, 0) !== size.hits[i])
+        problems.push(`the blocks for ${size.limit} at ${committed.lines[i]} do not add up`);
   return { problems, largest };
 }

@@ -1,5 +1,6 @@
 import { tally, type Tally } from "./core/outcomes.ts";
 import { wrongShare } from "./core/choose.ts";
+import type { Kept, ReplayResults } from "./replay-results.ts";
 import type { Half, Pair, Results } from "./results.ts";
 
 /**
@@ -192,6 +193,61 @@ export function pickRows({ choice }: Results): string {
     .map(
       ({ target, line }) =>
         `<tr><th scope="row">${100 * target}%</th><td>${line.toFixed(2)}</td>${cell(choice.tuning, line)}${cell(choice.report, line)}</tr>`,
+    )
+    .join("\n");
+}
+
+const lineAt = ({ lines }: ReplayResults, line: number): number => {
+  const at = lines.findIndex((l) => Math.abs(l - line) < 0.001);
+  if (at < 0) throw new Error(`the replay has no line at ${line}`);
+  return at;
+};
+
+/** Every place in the replay's section that answers to the line, by its key, so the build and the page fill them alike. */
+export function replayFigures(replay: ReplayResults, line: number): Record<string, string> {
+  const at = lineAt(replay, line);
+  const share = (kept: Kept): string => percent(kept.hits[at]!, replay.arrivals);
+  const wrong = (kept: Kept): string => `${percent(kept.wrong[at]!, kept.hits[at]!)} wrong`;
+  const figures: Record<string, string> = {};
+  for (const [i, size] of replay.sizes.entries()) {
+    figures[`size-${i}`] = share(size);
+    figures[`size-wrong-${i}`] = wrong(size);
+    // The last row has no limit of either kind.
+    const age = replay.ages[i] ?? size;
+    figures[`age-${i}`] = share(age);
+    figures[`age-wrong-${i}`] = wrong(age);
+  }
+  return figures;
+}
+
+/** One solid bar for each block of arrivals: a block is one unit wide, and all of its questions are one unit tall. */
+export function stripPath(replay: ReplayResults, size: number, line: number): string {
+  return replay.sizes[size]!.blocks[lineAt(replay, line)]!.map((hits, i) => {
+    const height = hits / replay.block;
+    return height === 0 ? "" : `M${i + 0.1} 1h.8v${-height}h-.8z`;
+  }).join("");
+}
+
+const limitName = (limit: number | null): string => (limit === null ? "None" : count(limit));
+
+export function strips(replay: ReplayResults, line: number): string {
+  const figures = replayFigures(replay, line);
+  return replay.sizes
+    .map(
+      ({ limit }, i) =>
+        `<li class="strip"><span class="strip-name">${limit === null ? "No limit" : `Room for ${count(limit)}`}</span><svg class="strip-bars" viewBox="0 0 ${replay.arrivals / replay.block} 1" preserveAspectRatio="none" aria-hidden="true"><path data-strip="${i}" d="${stripPath(replay, i, line)}"/></svg><span class="strip-total num" data-replay="size-${i}">${figures[`size-${i}`]}</span></li>`,
+    )
+    .join("\n");
+}
+
+export function replayRows(replay: ReplayResults, line: number): string {
+  const figures = replayFigures(replay, line);
+  const cell = (kind: string, i: number): string =>
+    `<td><b data-replay="${kind}-${i}">${figures[`${kind}-${i}`]}</b><span data-replay="${kind}-wrong-${i}">${figures[`${kind}-wrong-${i}`]}</span></td>`;
+  return replay.sizes
+    .map(
+      ({ limit }, i) =>
+        `<tr><th scope="row">${limitName(limit)}</th>${cell("size", i)}${cell("age", i)}</tr>`,
     )
     .join("\n");
 }

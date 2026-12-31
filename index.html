@@ -152,6 +152,31 @@
         <p class="prose">A target is not a guarantee. At <span class="num">{{strict-target}}</span> the second half went over, with <span class="num">{{strict-wrong}}</span> wrong. To see how much of this is luck, the questions were halved in <span class="num">{{draws}}</span> different ways. With a line chosen for <span class="num">{{target}}</span>, the second half stayed within it in <span class="num">{{held}}</span> of them. Half of the time <span class="num">{{median}}</span> or more were wrong, and one time in twenty <span class="num">{{high}}</span> or more. So a target is an aim, and a line needs checking on your own questions.</p>
       </section>
 
+      <section aria-labelledby="forget-title">
+        <h2 id="forget-title">How much to remember</h2>
+        <p class="prose">A cache cannot keep every answer for ever. To see what forgetting costs, <span class="num">{{arrivals}}</span> questions from the same dataset, of all <span class="num">{{needs}}</span> kinds, were put in a random order and sent one at a time to a cache that starts empty. The model answers what the cache cannot, and that answer is stored. When the cache is full, the answer that has gone unused the longest makes room for the new one.</p>
+        <figure class="strips" aria-labelledby="strips-text">
+          <p class="caption prose" id="strips-text">At your line, <span class="num" data-line>{{line}}</span>. Each bar is a thousand questions, in the order they came. The dashed line over each strip is all of them answered from the cache.</p>
+          <ol class="caption">
+            {{strips}}
+          </ol>
+          <div class="strips-foot"><span>First thousand</span><span>Thirteenth thousand</span></div>
+        </figure>
+        <table id="replay-table">
+          <caption>The same questions, with a limit on how many answers are kept, or on how long each one is. The first figure is the share answered from the cache. Under it is how many of those answers were wrong.</caption>
+          <thead>
+            <tr><th scope="col">Limit</th><th scope="col">Keep that many answers</th><th scope="col">Keep each for that many questions</th></tr>
+          </thead>
+          <tbody>
+            {{replay-rows}}
+          </tbody>
+        </table>
+        <div class="prose">
+          <p>At <span class="num">{{line}}</span>, a cache with room for <span class="num">1,000</span> answered <span class="num">{{hits-thousand}}</span> questions. One that never forgets answered <span class="num">{{hits-all}}</span>, and ended up holding <span class="num">{{held-all}}</span> answers. Room for <span class="num">3,000</span> was enough to answer <span class="num">{{kept-three-thousand}}</span> as many. Which answer goes matters too: when the oldest one made room, and not the one unused the longest, room for <span class="num">1,000</span> answered <span class="num">{{oldest-thousand}}</span>. A limit on age never did better than the same limit on size, at any line. An answer goes when its time is up, however often it is used.</p>
+          <p>What this cannot show is the good that forgetting does. The dataset holds no answers, so none can go out of date, and a limit on age only costs here. It has no dates either, so the order is a shuffle. Real questions may come in bursts, and a small cache may do better on those. And the wrong shares here are not to be set against the ones further up. At <span class="num">{{line}}</span>, every kind of question gets stored sooner or later in this run, and in that test about half of them never were.</p>
+        </div>
+      </section>
+
       <section aria-labelledby="why-title">
         <h2 id="why-title">What a cache saves, and what it risks</h2>
         <div class="prose">
@@ -165,7 +190,7 @@
         <ul class="roadmap">
           <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/1">The cache, measured at every line</a><span>Shipped</span></li>
           <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/2">Choose the line by measurement</a><span>Shipped</span></li>
-          <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/3">Forget old answers</a><span>Next</span></li>
+          <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/3">Forget old answers</a><span>Shipped</span></li>
           <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/4">A line for each stored question</a><span>Next</span></li>
           <li><a class="textbtn" href="https://github.com/kamalesansam/semantic-cache/issues/5">Time and money saved</a><span>Next</span></li>
         </ul>

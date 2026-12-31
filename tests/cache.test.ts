@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { SemanticCache } from "../src/core/cache.ts";
+import { SemanticCache, type CacheOptions } from "../src/core/cache.ts";
 
 /** Hand-made vectors: the first two questions point almost the same way, the third elsewhere. */
 const VECTORS: Record<string, number[]> = {
@@ -8,8 +8,10 @@ const VECTORS: Record<string, number[]> = {
   "Where is my card?": [0, 0.6, 0.8],
 };
 const embed = vi.fn(async (text: string) => Float32Array.from(VECTORS[text] ?? [0, 0, 1]));
-const cacheAt = (threshold: number): SemanticCache<string> =>
-  new SemanticCache<string>({ embed, dims: 3, threshold });
+const cacheAt = (
+  threshold: number,
+  limits: Pick<CacheOptions, "maxEntries" | "ttl" | "now"> = {},
+): SemanticCache<string> => new SemanticCache<string>({ embed, dims: 3, threshold, ...limits });
 
 test("answers a differently worded question at or above the threshold, and not below it", async () => {
   for (const [threshold, kind] of [
@@ -83,4 +85,80 @@ test("storing a question again replaces its answer", async () => {
 test("refuses a threshold outside 0 to 1", () => {
   expect(() => cacheAt(1.1)).toThrow("from 0 to 1");
   expect(() => cacheAt(Number.NaN)).toThrow("from 0 to 1");
+});
+
+test("a full cache forgets the answer that was used least recently", async () => {
+  const cache = cacheAt(0.95, { maxEntries: 2 });
+  await cache.store("How do I change my PIN?", "In the app, under Card.");
+  await cache.store("Where is my card?", "On its way.");
+  // A question in other words uses the first answer, so the second is now the one to go.
+  expect((await cache.lookup("Can I pick a new PIN?")).kind).toBe("similar");
+  await cache.store("Something else", "Ask us.");
+  expect(cache.size).toBe(2);
+  expect((await cache.lookup("How do I change my PIN?")).kind).toBe("exact");
+  expect((await cache.lookup("Something else")).kind).toBe("exact");
+  expect((await cache.lookup("Where is my card?")).kind).toBe("miss");
+});
+
+test("an answer is given until its time is up, and using it does not renew it", async () => {
+  let time = 0;
+  const cache = cacheAt(0.95, { ttl: 1000, now: () => time });
+  await cache.store("How do I change my PIN?", "In the app, under Card.");
+  time = 1000;
+  expect((await cache.lookup("How do I change my PIN?")).kind).toBe("exact");
+  expect((await cache.lookup("Can I pick a new PIN?")).kind).toBe("similar");
+  time = 1001;
+  expect(await cache.lookup("Can I pick a new PIN?")).toMatchObject({
+    kind: "miss",
+    nearest: null,
+  });
+  expect(cache.size).toBe(0);
+});
+
+test("an answer that expires while the question is being embedded is not given", async () => {
+  let time = 0;
+  const slow = async (text: string): Promise<Float32Array> => {
+    time += 600;
+    return embed(text);
+  };
+  const cache = new SemanticCache<string>({
+    embed: slow,
+    dims: 3,
+    threshold: 0.95,
+    ttl: 500,
+    now: () => time,
+  });
+  await cache.store("How do I change my PIN?", "In the app, under Card.");
+  expect((await cache.lookup("Can I pick a new PIN?")).kind).toBe("miss");
+});
+
+test("storing an answer again starts its time again", async () => {
+  let time = 0;
+  const cache = cacheAt(0.95, { ttl: 1000, now: () => time });
+  await cache.store("Where is my card?", "old");
+  time = 900;
+  await cache.store("Where is my card?", "new");
+  time = 1800;
+  expect((await cache.lookup("Where is my card?")).kind).toBe("exact");
+  time = 1901;
+  expect((await cache.lookup("Where is my card?")).kind).toBe("miss");
+});
+
+test("refuses limits that keep nothing", () => {
+  expect(() => cacheAt(0.9, { maxEntries: 0 })).toThrow("whole number above 0");
+  expect(() => cacheAt(0.9, { maxEntries: 1.5 })).toThrow("whole number above 0");
+  expect(() => cacheAt(0.9, { ttl: 0 })).toThrow("ttl must be above 0");
+});
+
+test("an answer goes when its time is up, also after the clock was set back", async () => {
+  let time = 1000;
+  const cache = cacheAt(0.95, { ttl: 500, now: () => time });
+  await cache.store("How do I change my PIN?", "stored before the clock was set back");
+  time = 0;
+  await cache.store("Where is my card?", "stored after");
+  time = 500;
+  expect((await cache.lookup("Where is my card?")).kind).toBe("exact");
+  time = 600;
+  expect((await cache.lookup("Where is my card?")).kind).toBe("miss");
+  expect((await cache.lookup("How do I change my PIN?")).kind).toBe("exact");
 });

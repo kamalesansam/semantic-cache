@@ -38,3 +38,29 @@ test("an empty index has no nearest row, and a vector of another length is refus
   expect(() => index.add(new Float32Array(3))).toThrow("expected 4");
   expect(() => new VectorIndex(4, new Float32Array(5))).toThrow("do not divide");
 });
+
+test("after removals it finds what a new index of the rows left would find", () => {
+  fc.assert(
+    fc.property(
+      fc.array(vector, { minLength: 2, maxLength: 30 }),
+      fc.array(fc.nat(), { maxLength: 20 }),
+      vector,
+      (rows, removals, query) => {
+        const index = new VectorIndex(4);
+        for (const row of rows) index.add(row);
+        const left = [...rows];
+        for (const pick of removals.slice(0, rows.length - 1)) {
+          const id = pick % left.length;
+          index.remove(id);
+          const last = left.pop()!;
+          if (id < left.length) left[id] = last;
+        }
+        const fresh = new VectorIndex(4);
+        for (const row of left) fresh.add(row);
+        expect(index.size).toBe(left.length);
+        expect(index.nearest(query, 3)).toEqual(fresh.nearest(query, 3));
+      },
+    ),
+  );
+  expect(() => new VectorIndex(4).remove(0)).toThrow("no vector 0");
+});

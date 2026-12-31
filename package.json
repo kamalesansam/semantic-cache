@@ -13,6 +13,8 @@
     "embed": "node scripts/embed.ts",
     "eval": "node scripts/eval.ts",
     "eval:check": "node scripts/eval.ts --check",
+    "replay": "node scripts/replay.ts",
+    "replay:check": "node scripts/replay.ts --check",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "format": "oxfmt src scripts tests vite.config.ts",

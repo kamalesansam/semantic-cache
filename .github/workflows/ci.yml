@@ -34,4 +34,6 @@ jobs:
         run: npm run embed
       - name: Run the eval again and compare it with results/results.json
         run: npm run eval:check
+      - name: Replay the questions again and compare with results/replay.json
+        run: npm run replay:check
       - run: npm run build

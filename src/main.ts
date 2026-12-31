@@ -1,3 +1,4 @@
+import replay from "../results/replay.json" with { type: "json" };
 import results from "../results/results.json" with { type: "json" };
 import type { Embed } from "./core/cache.ts";
 import { exactKey } from "./core/normalize.ts";
@@ -14,8 +15,10 @@ import {
   overText,
   percent,
   profileAxis,
+  replayFigures,
   rowsOver,
   ruledAt,
+  stripPath,
   underText,
   verdict,
   VERDICTS,
@@ -55,6 +58,11 @@ function drawLine(): void {
   byId("tuning-mark").style.cssText = curveMark(tuning, line);
   byId("report-mark").style.cssText = curveMark(report, line);
   byId("curve-text").textContent = curveText(results, line);
+  const figures = replayFigures(replay, line);
+  for (const el of document.querySelectorAll<HTMLElement>("[data-replay]"))
+    el.textContent = figures[el.dataset["replay"]!]!;
+  for (const [i, bars] of document.querySelectorAll("[data-strip]").entries())
+    bars.setAttribute("d", stripPath(replay, i, line));
 
   const rows = [...dayBook.querySelectorAll<HTMLElement>(".entry")];
   const similarities = rows.map((row) => Number(row.dataset["likeness"]));

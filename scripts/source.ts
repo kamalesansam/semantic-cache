@@ -36,10 +36,14 @@ export const EMBEDDER = {
 export const EVAL_DTYPE = "fp32";
 export const BROWSER_DTYPE = "q8";
 
+/** The line the page starts at: a round number, not a tuned one. */
+export const START_LINE = 0.9;
+
 export const RAW_DIR = "data/raw";
 export const MODEL_CACHE = "data/models";
 export const QUESTIONS_PATH = "data/questions.json";
 export const VECTORS_DIR = "data/vectors";
 export const RESULTS_PATH = "results/results.json";
+export const REPLAY_PATH = "results/replay.json";
 /** Files the page downloads after its first view, or only on request. Built, never committed. */
 export const PAGE_DATA_DIR = "public/data";

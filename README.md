@@ -15,7 +15,9 @@ People ask the same thing in different words, and an app that hands each wording
 - Looks up the exact words first, which needs no model. Only then does it embed the question and compare it with every stored one.
 - Gives the stored answer when the nearest question is at or above the threshold, and otherwise calls the model and stores what it says.
 - Never stores a failed call, and makes one call when the same question is asked twice at once.
+- Keeps as many answers as you allow, for as long as you allow: the least recently used one makes room, and an answer past its time is never given.
 - Counts hits, wrong answers and right answers missed on 3,080 labelled questions, at every threshold from 0.50 to 1.00.
+- Replays 13,000 questions at a cache that starts empty, and counts what a smaller cache or a shorter life costs in hits.
 - Runs in the browser: move the threshold and the whole page answers to it, or load the model and ask a question of your own.
 
 ## Results
@@ -62,6 +64,27 @@ One split can be lucky, so the needs were halved in 1,000 ways, the split above 
 
 The needs are split, not the questions, so no need is on both sides. The 39 needs in the cache and the 38 outside it are halved separately, and both halves meet the same cache. The seed (1), the three targets, the rule and the seeds of the 1,000 splits were fixed before any of these figures was seen.
 
+### What forgetting costs
+
+13,000 of the dataset's questions, from all 77 needs, arrive one at a time in a shuffled order at an empty cache with a threshold of 0.90. What the cache cannot answer goes to the model, and that answer is stored.
+
+| Limit | Keep that many answers (least recently used goes first) | The same size, oldest goes first | Keep each answer for that many further questions |
+| --- | --- | --- | --- |
+| 100 | 392 (3.0%), 8 wrong | 386 | 371 (2.9%), 7 wrong |
+| 300 | 1,056 (8.1%), 32 wrong | 992 | 927 (7.1%), 28 wrong |
+| 1,000 | 2,623 (20.2%), 83 wrong | 2,359 | 2,092 (16.1%), 67 wrong |
+| 3,000 | 4,498 (34.6%), 132 wrong | 4,040 | 3,520 (27.1%), 104 wrong |
+| none | 5,311 (40.9%), 150 wrong | 5,311 | 5,311 (40.9%), 150 wrong |
+
+Source: `results/replay.json`, written by `npm run replay` on 2026-12-31 and measured again in CI on every pull request.
+
+**With room for 1,000 answers the cache gives about half of what an unlimited one gives, and the unlimited one ends up holding 7,689.** Room for 3,000 gives 84.7% as many. An unlimited cache is still improving at the end: it answers 107 of the first thousand questions and 551 of the last. A cache of 1,000 levels off in the second thousand.
+
+- **The order is a shuffle.** The dataset has no dates and no popularity. Over 100 shuffles, room for 1,000 gave between 2,547 and 2,736 hits. Traffic with bursts or popular questions would look different, and may suit a small cache better.
+- **Expiry shows only its cost here.** It exists for answers that stop being true, and this dataset has no answers. So the table says what a lifetime costs and nothing about what it is worth. An age is counted in questions, since hours would need a rate of arrival nobody measured.
+- **The wrong shares cannot be compared with the first table's.** There, 38 of the 77 needs are never stored. Here every need is stored sooner or later.
+- The order, the limits and the 100 shuffles were committed and pushed before the replay first ran, in [#10](https://github.com/kamalesansam/semantic-cache/pull/10).
+
 ## Use it
 
 `SemanticCache` takes any function that turns a text into a vector of length 1:
@@ -69,11 +92,17 @@ The needs are split, not the questions, so no need is on both sides. The 39 need
 ```ts
 import { SemanticCache } from "./src/core/cache.ts";
 
-const cache = new SemanticCache<string>({ embed, dims: 384, threshold: 0.9 });
+const cache = new SemanticCache<string>({
+  embed,
+  dims: 384,
+  threshold: 0.9,
+  maxEntries: 3000, // optional: the least recently used answer makes room
+  ttl: 24 * 60 * 60 * 1000, // optional: milliseconds, counted from when the answer was stored
+});
 const { answer, from } = await cache.ask("Where is my card?", (question) => callModel(question));
 ```
 
-It keeps everything in memory and in one process, and it never forgets an answer: eviction and expiry are [#3](https://github.com/kamalesansam/semantic-cache/issues/3).
+It keeps everything in memory and in one process. With neither limit set it never forgets an answer. Giving an answer out makes it recently used and does not lengthen its life, so a popular answer that has gone stale still goes. The clock is the option `now`, which is how the tests control time.
 
 ## How it works
 
@@ -87,6 +116,7 @@ flowchart LR
 ```
 
 - **Exact search, no approximate index.** Every stored vector is compared, about 1.9 million multiplications for 5,035 questions. An approximate index would be faster at a much larger size, and its misses would mix with the errors being measured.
+- **One set of rules for forgetting.** `Shelf` decides what goes, and both the cache and the replay use it. The replay reads similarities from a list made once, 86 million comparisons shared between threads, so each of its nearly 1,000 runs takes milliseconds. A property test holds it to the real cache's answers on random streams.
 - **Full precision in the eval.** The 8-bit build of the same model gives different results on different processors, which a sibling project, [retrieval-bench](https://github.com/kamalesansam/retrieval-bench), found out in CI. At full precision the committed file can be reproduced, within 3 questions on any count.
 - **Similarities are kept to four decimals, rounded down,** so no rounding turns a miss into a hit. A question in the same words as a stored one is a hit at every threshold, as it is in the cache.
 - **The page is written by the build.** The same functions render the rows, the drawing and the table in Node and in the browser, and the build fails if a claim in the copy stops being true.
@@ -95,7 +125,7 @@ Tools: TypeScript 7 in strict mode, which Node 26 runs directly with no build st
 
 ## Design
 
-The demo follows [`DESIGN.md`](DESIGN.md). It was built from a written spec, [`docs/specs/day-book-page.md`](docs/specs/day-book-page.md) for the page and [`docs/specs/choose-the-line.md`](docs/specs/choose-the-line.md) for the choice, and graded by a separate review beside each.
+The demo follows [`DESIGN.md`](DESIGN.md). It was built from a written spec, [`docs/specs/day-book-page.md`](docs/specs/day-book-page.md) for the page, [`docs/specs/choose-the-line.md`](docs/specs/choose-the-line.md) for the choice and [`docs/specs/forgetting.md`](docs/specs/forgetting.md) for the replay, and graded by a separate review beside each.
 
 ## Run it locally
 
@@ -107,10 +137,11 @@ npm test
 npm run data    # downloads BANKING77 at a pinned commit and checks it
 npm run embed   # downloads the model (90 MB and 23 MB) and embeds every question
 npm run eval    # writes results/results.json and the files the page downloads
+npm run replay  # writes results/replay.json, in about 10 s on eight threads
 npm run dev
 ```
 
-`npm run eval:check` compares a fresh run with the committed results and changes nothing.
+`npm run eval:check` and `npm run replay:check` compare a fresh run with the committed results and change nothing.
 
 ## Data and licences
 
@@ -120,6 +151,5 @@ npm run dev
 
 ## What is next
 
-1. [Eviction and expiry, measured on a replayed stream](https://github.com/kamalesansam/semantic-cache/issues/3)
-2. [Learn a threshold for each stored question, and study what the cache gets wrong](https://github.com/kamalesansam/semantic-cache/issues/4), after the vCache paper
-3. [Time and money saved per thousand calls](https://github.com/kamalesansam/semantic-cache/issues/5)
+1. [Learn a threshold for each stored question, and study what the cache gets wrong](https://github.com/kamalesansam/semantic-cache/issues/4), after the vCache paper
+2. [Time and money saved per thousand calls](https://github.com/kamalesansam/semantic-cache/issues/5)

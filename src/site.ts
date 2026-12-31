@@ -17,13 +17,16 @@ import {
   pickRows,
   profileAxis,
   profileSvg,
+  replayRows,
   rowsOver,
+  strips,
   tableRows,
   tallyAt,
   underText,
   type Lookup,
 } from "./render.ts";
 import { wrongShare } from "./core/choose.ts";
+import type { ReplayResults } from "./replay-results.ts";
 import type { Results } from "./results.ts";
 
 /** The target the page tells its story with: one wrong answer in twenty. */
@@ -39,7 +42,11 @@ export const exampleLookup = ({ example }: Results): Lookup => ({
  * Everything the build writes into index.html, so the first view needs no script. A claim the
  * copy makes in words is checked here, and the build fails if it stops being true.
  */
-export function siteSlots(results: Results, modelMegabytes: number): Record<string, string> {
+export function siteSlots(
+  results: Results,
+  replay: ReplayResults,
+  modelMegabytes: number,
+): Record<string, string> {
   const {
     startLine: line,
     asked,
@@ -61,6 +68,17 @@ export function siteSlots(results: Results, modelMegabytes: number): Record<stri
   const strict = picks[0]!;
   const reportWrong = (at: number): number => wrongShare(tallyAt(report.lines, at));
 
+  const { sizes, ages, start } = replay;
+  const atStart = replay.lines.indexOf(line);
+  const sizeOf = (limit: number | null): number => {
+    const i = sizes.findIndex((s) => s.limit === limit);
+    if (i < 0) throw new Error(`the page speaks of a cache of ${limit}, which was not replayed`);
+    return i;
+  };
+  const hitsOf = (limit: number | null): number => sizes[sizeOf(limit)]!.hits[atStart]!;
+  const everyLine = (holds: (at: number) => boolean): boolean =>
+    replay.lines.every((_, i) => holds(i));
+
   const claims: [string, boolean][] = [
     ["right and wrong matches overlap", lowestRight < highestWrong - 0.2],
     ["every second need is stored", storedNeeds === Math.ceil(needs / 2)],
@@ -80,6 +98,23 @@ export function siteSlots(results: Results, modelMegabytes: number): Record<stri
     ],
     ["the told line held its target on the second half", reportWrong(told.line) <= told.target],
     ["the strictest line did not", reportWrong(strict.line) > strict.target],
+    [
+      "more room never answers fewer questions",
+      sizes.every((s, i) => i === 0 || everyLine((at) => s.hits[at]! >= sizes[i - 1]!.hits[at]!)),
+    ],
+    [
+      "an age limit never beats the size limit of the same number",
+      ages.every(
+        (age, i) =>
+          age.limit === sizes[i]!.limit && everyLine((at) => age.hits[at]! <= sizes[i]!.hits[at]!),
+      ),
+    ],
+    [
+      "the least recently used answer is the better one to drop",
+      sizes.every((s, i) => s.limit === null || s.hits[atStart]! > start.oldestFirst[i]!),
+    ],
+    ["the replay starts where the page does", start.line === line],
+    ["the replay has thirteen blocks", replay.arrivals / replay.block === 13],
     ["the target is no guarantee", told.held < 0.9 * draws && told.high > 2 * told.target],
   ];
   const broken = claims.filter(([, holds]) => !holds).map(([claim]) => claim);
@@ -133,6 +168,14 @@ export function siteSlots(results: Results, modelMegabytes: number): Record<stri
     "report-mark": curveMark(report, line),
     "pick-buttons": pickButtons(results),
     "pick-rows": pickRows(results),
+    arrivals: count(replay.arrivals),
+    strips: strips(replay, line),
+    "replay-rows": replayRows(replay, line),
+    "hits-thousand": count(hitsOf(1000)),
+    "hits-all": count(hitsOf(null)),
+    "held-all": count(replay.arrivals - hitsOf(null)),
+    "kept-three-thousand": percent(hitsOf(3000), hitsOf(null)),
+    "oldest-thousand": count(start.oldestFirst[sizeOf(1000)]!),
   };
 }
 
