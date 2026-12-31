@@ -1,4 +1,5 @@
 import { exactKey } from "./normalize.ts";
+import { Shelf } from "./shelf.ts";
 import { VectorIndex } from "./vector-index.ts";
 
 /** Turns a text into a vector of length 1. */
@@ -24,6 +25,19 @@ export interface CacheOptions {
   dims: number;
   /** The lowest similarity at which a stored answer is given for a new question. From 0 to 1. */
   threshold: number;
+  /** The most answers kept. When the cache is full, the least recently used one makes room. No limit by default. */
+  maxEntries?: number;
+  /** How long an answer is kept after it was stored, in milliseconds. Giving it out does not renew it. No limit by default. */
+  ttl?: number;
+  /** The time in milliseconds. `Date.now` by default. */
+  now?: () => number;
+}
+
+/** A stored answer, the key it is found by and the place of its vector in the index. */
+interface Row<Answer> {
+  entry: Entry<Answer>;
+  key: string;
+  id: number;
 }
 
 /**
@@ -34,46 +48,65 @@ export interface CacheOptions {
  */
 export class SemanticCache<Answer> {
   private readonly options: CacheOptions;
-  private readonly entries: Entry<Answer>[] = [];
-  private readonly exact = new Map<string, number>();
+  private readonly now: () => number;
+  /** One for each vector in the index, by its id. */
+  private readonly rows: Row<Answer>[] = [];
+  private readonly exact = new Map<string, Row<Answer>>();
+  private readonly shelf: Shelf<Row<Answer>>;
   private readonly index: VectorIndex;
   private readonly running = new Map<string, Promise<Answer>>();
 
   constructor(options: CacheOptions) {
-    const { threshold } = options;
+    const { threshold, dims, maxEntries, ttl, now = Date.now } = options;
     if (!(threshold >= 0 && threshold <= 1))
       throw new Error(`threshold must be from 0 to 1, got ${threshold}`);
     this.options = options;
-    this.index = new VectorIndex(options.dims);
+    this.now = now;
+    this.shelf = new Shelf({ maxEntries, ttl });
+    this.index = new VectorIndex(dims);
   }
 
+  /** The answers that can still be given. */
   get size(): number {
-    return this.entries.length;
+    this.dropExpired();
+    return this.rows.length;
   }
 
   async lookup(question: string): Promise<Lookup<Answer>> {
+    this.dropExpired();
     const same = this.exact.get(exactKey(question));
-    if (same !== undefined) return { kind: "exact", entry: this.entries[same]!, similarity: 1 };
+    if (same) {
+      this.shelf.use(same);
+      return { kind: "exact", entry: same.entry, similarity: 1 };
+    }
     const vector = await this.options.embed(question);
+    // Embedding takes time, and an answer can expire in it.
+    this.dropExpired();
     const [best] = this.index.nearest(vector);
     if (!best) return { kind: "miss", nearest: null, vector };
-    const found = { entry: this.entries[best.id]!, similarity: best.similarity };
-    return best.similarity >= this.options.threshold
-      ? { kind: "similar", ...found }
-      : { kind: "miss", nearest: found, vector };
+    const row = this.rows[best.id]!;
+    const found = { entry: row.entry, similarity: best.similarity };
+    if (best.similarity < this.options.threshold) return { kind: "miss", nearest: found, vector };
+    this.shelf.use(row);
+    return { kind: "similar", ...found };
   }
 
-  /** Stores an answer. Storing the same question again replaces its answer. */
+  /** Stores an answer. Storing the same question again replaces its answer and starts its time again. */
   async store(question: string, answer: Answer, vector?: Float32Array): Promise<void> {
-    const row = vector ?? (await this.options.embed(question));
+    const values = vector ?? (await this.options.embed(question));
+    this.dropExpired();
     const key = exactKey(question);
     const same = this.exact.get(key);
-    if (same !== undefined) {
-      this.entries[same] = { question, answer };
+    if (same) {
+      same.entry = { question, answer };
+      this.shelf.add(same, this.now());
       return;
     }
-    this.exact.set(key, this.index.add(row));
-    this.entries.push({ question, answer });
+    const row: Row<Answer> = { entry: { question, answer }, key, id: this.index.add(values) };
+    this.rows.push(row);
+    this.exact.set(key, row);
+    const evicted = this.shelf.add(row, this.now());
+    if (evicted) this.drop(evicted);
   }
 
   /**
@@ -98,5 +131,18 @@ export class SemanticCache<Answer> {
     } finally {
       this.running.delete(key);
     }
+  }
+  private dropExpired(): void {
+    for (const row of this.shelf.expire(this.now())) this.drop(row);
+  }
+
+  /** Removes a row that has left the shelf. The last vector takes its place in the index. */
+  private drop(row: Row<Answer>): void {
+    this.exact.delete(row.key);
+    this.index.remove(row.id);
+    const last = this.rows.pop()!;
+    if (last === row) return;
+    this.rows[row.id] = last;
+    last.id = row.id;
   }
 }

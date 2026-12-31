@@ -1,5 +1,5 @@
 export interface Neighbour {
-  /** Position of the stored vector, in the order the vectors were added. */
+  /** Position of the stored vector: the order the vectors were added in, until one is removed. */
   id: number;
   /** Cosine similarity: 1 for the same direction. */
   similarity: number;
@@ -42,7 +42,17 @@ export class VectorIndex {
     return this.count++;
   }
 
-  /** The `k` nearest rows, nearest first. Equal similarities keep the older row ahead. */
+  /**
+   * Removes a vector. The last one takes its id, so the rows stay together: the caller moves its own
+   * record of the last id in the same way.
+   */
+  remove(id: number): void {
+    if (!(Number.isInteger(id) && id >= 0 && id < this.count)) throw new Error(`no vector ${id}`);
+    const last = --this.count * this.dims;
+    this.rows.copyWithin(id * this.dims, last, last + this.dims);
+  }
+
+  /** The `k` nearest rows, nearest first. Equal similarities keep the lower id ahead. */
   nearest(query: Float32Array, k = 1): Neighbour[] {
     this.checkLength(query);
     const { dims, rows } = this;
