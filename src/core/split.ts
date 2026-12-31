@@ -16,7 +16,8 @@ export function seeded(seed: number): () => number {
   };
 }
 
-function shuffled(items: readonly number[], random: () => number): number[] {
+/** A copy in a random order (Fisher-Yates). */
+export function shuffled(items: readonly number[], random: () => number): number[] {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
