@@ -16,42 +16,91 @@ export interface Neighbours {
   similarities: Float64Array;
 }
 
-/** Every pair at least `floor` alike, both ways round. The vectors have length 1. */
-export function findNeighbours(vectors: Float32Array, dims: number, floor: number): Neighbours {
+/** Pairs of questions and how alike they are, in three columns. */
+export interface Pairs {
+  a: Uint16Array;
+  b: Uint16Array;
+  similarities: Float64Array;
+}
+
+/** The dot product of two rows. Four sums at once, which a processor can work on side by side. */
+function dot(vectors: Float32Array, x: number, y: number, dims: number): number {
+  let [a, b, c, d] = [0, 0, 0, 0];
+  const whole = dims - (dims % 4);
+  for (let k = 0; k < whole; k += 4) {
+    a += vectors[x + k]! * vectors[y + k]!;
+    b += vectors[x + k + 1]! * vectors[y + k + 1]!;
+    c += vectors[x + k + 2]! * vectors[y + k + 2]!;
+    d += vectors[x + k + 3]! * vectors[y + k + 3]!;
+  }
+  for (let k = whole; k < dims; k++) a += vectors[x + k]! * vectors[y + k]!;
+  return a + b + c + d;
+}
+
+/**
+ * Every pair at least `floor` alike whose first question is `part`, `part + parts` and so on. The
+ * vectors have length 1. Early questions have more pairs left than late ones, so each part gets some of both.
+ */
+export function findPairs(
+  vectors: Float32Array,
+  dims: number,
+  floor: number,
+  part = 0,
+  parts = 1,
+): Pairs {
   const count = vectors.length / dims;
   if (count > 65_536) throw new Error(`${count} questions do not fit 16-bit positions`);
-  const found: { id: number; similarity: number }[][] = Array.from({ length: count }, () => []);
-  for (let i = 0; i < count; i++) {
+  const a: number[] = [];
+  const b: number[] = [];
+  const similarities: number[] = [];
+  for (let i = part; i < count; i += parts) {
     for (let j = i + 1; j < count; j++) {
-      // Four sums at once, which a processor can work on side by side.
-      let [a, b, c, d] = [0, 0, 0, 0];
-      let k = 0;
-      const [x, y] = [i * dims, j * dims];
-      for (; k + 3 < dims; k += 4) {
-        a += vectors[x + k]! * vectors[y + k]!;
-        b += vectors[x + k + 1]! * vectors[y + k + 1]!;
-        c += vectors[x + k + 2]! * vectors[y + k + 2]!;
-        d += vectors[x + k + 3]! * vectors[y + k + 3]!;
-      }
-      for (; k < dims; k++) a += vectors[x + k]! * vectors[y + k]!;
-      const similarity = a + b + c + d;
+      const similarity = dot(vectors, i * dims, j * dims, dims);
       if (similarity < floor) continue;
-      found[i]!.push({ id: j, similarity });
-      found[j]!.push({ id: i, similarity });
+      a.push(i);
+      b.push(j);
+      similarities.push(similarity);
     }
   }
-  const total = found.reduce((sum, row) => sum + row.length, 0);
+  return {
+    a: Uint16Array.from(a),
+    b: Uint16Array.from(b),
+    similarities: Float64Array.from(similarities),
+  };
+}
+
+/** Lists each pair under both of its questions. */
+export function listNeighbours(count: number, parts: readonly Pairs[]): Neighbours {
   const start = new Uint32Array(count + 1);
-  const ids = new Uint16Array(total);
-  const similarities = new Float64Array(total);
-  let at = 0;
-  for (const [i, row] of found.entries()) {
-    row.sort((p, q) => q.similarity - p.similarity);
-    for (const { id, similarity } of row) {
-      ids[at] = id;
-      similarities[at++] = similarity;
+  for (const { a, b } of parts)
+    for (let p = 0; p < a.length; p++) {
+      start[a[p]! + 1]!++;
+      start[b[p]! + 1]!++;
     }
-    start[i + 1] = at;
+  for (let i = 0; i < count; i++) start[i + 1]! += start[i]!;
+  const next = start.slice();
+  const ids = new Uint16Array(start[count]!);
+  const similarities = new Float64Array(start[count]!);
+  const put = (under: number, id: number, similarity: number): void => {
+    const at = next[under]!++;
+    ids[at] = id;
+    similarities[at] = similarity;
+  };
+  for (const { a, b, similarities: alike } of parts)
+    for (let p = 0; p < a.length; p++) {
+      put(a[p]!, b[p]!, alike[p]!);
+      put(b[p]!, a[p]!, alike[p]!);
+    }
+  for (let i = 0; i < count; i++) {
+    const [from, to] = [start[i]!, start[i + 1]!];
+    const row = Array.from(ids.subarray(from, to), (id, k) => ({
+      id,
+      similarity: similarities[from + k]!,
+    })).sort((p, q) => q.similarity - p.similarity || p.id - q.id);
+    for (const [k, { id, similarity }] of row.entries()) {
+      ids[from + k] = id;
+      similarities[from + k] = similarity;
+    }
   }
   return { start, ids, similarities };
 }
