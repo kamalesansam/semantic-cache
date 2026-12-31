@@ -586,9 +586,8 @@ div.prose {
   display: block;
   width: 100%;
   height: var(--strip);
-  border: solid var(--fg);
-  border-width: var(--hairline) 0;
-  border-top-color: var(--quiet);
+  border-top: var(--hairline) dashed var(--fg);
+  border-bottom: var(--hairline) solid var(--fg);
   fill: var(--fg);
 }
 
@@ -633,7 +632,7 @@ td b {
 }
 
 caption {
-  padding-bottom: var(--s1);
+  padding-bottom: var(--s2);
   text-align: left;
 }
 

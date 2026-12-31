@@ -149,3 +149,16 @@ test("refuses limits that keep nothing", () => {
   expect(() => cacheAt(0.9, { maxEntries: 1.5 })).toThrow("whole number above 0");
   expect(() => cacheAt(0.9, { ttl: 0 })).toThrow("ttl must be above 0");
 });
+
+test("an answer goes when its time is up, also after the clock was set back", async () => {
+  let time = 1000;
+  const cache = cacheAt(0.95, { ttl: 500, now: () => time });
+  await cache.store("How do I change my PIN?", "stored before the clock was set back");
+  time = 0;
+  await cache.store("Where is my card?", "stored after");
+  time = 500;
+  expect((await cache.lookup("Where is my card?")).kind).toBe("exact");
+  time = 600;
+  expect((await cache.lookup("Where is my card?")).kind).toBe("miss");
+  expect((await cache.lookup("How do I change my PIN?")).kind).toBe("exact");
+});

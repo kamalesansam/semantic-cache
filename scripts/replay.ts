@@ -1,5 +1,5 @@
 /**
- * Replays a queue of questions: every question of BANKING77 arrives once, in a shuffled order, at a
+ * Replays a queue of questions: 13,000 of the 13,083 questions of BANKING77 arrive once each, in a shuffled order, at a
  * cache that starts empty. A question the cache cannot answer goes to the model, and its answer is
  * stored. The run is repeated with less room and with less time to keep an answer.
  *

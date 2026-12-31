@@ -141,7 +141,7 @@ npm run replay  # writes results/replay.json, in about 10 s on eight threads
 npm run dev
 ```
 
-`npm run eval:check` and `npm run replay:check` compare a fresh run with the committed results and changes nothing.
+`npm run eval:check` and `npm run replay:check` compare a fresh run with the committed results and change nothing.
 
 ## Data and licences
 

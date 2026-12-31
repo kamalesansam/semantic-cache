@@ -20,13 +20,13 @@ Numbers written as {name} are filled by the build from `results/replay.json` and
 
 - h2: How much to remember
 - A cache cannot keep every answer for ever. To see what forgetting costs, {arrivals} questions from the same dataset, of all {needs} kinds, were put in a random order and sent one at a time to a cache that starts empty. The model answers what the cache cannot, and that answer is stored. When the cache is full, the answer that has gone unused the longest makes room for the new one.
-- Caption: At your line, {line}. Each bar is a thousand questions, in the order they came. The faint line over each strip is all of them answered from the cache.
+- Caption: At your line, {line}. Each bar is a thousand questions, in the order they came. The dashed line over each strip is all of them answered from the cache.
 - Strips: "Room for 100", "Room for 300", "Room for 1,000", "Room for 3,000", "No limit". On the right, the share of all {arrivals} answered.
 - Foot: "First thousand", "Thirteenth thousand".
-- Table caption line above it: "The same questions, forgotten by size and by age."
+- Table caption: The same questions, with a limit on how many answers are kept, or on how long each one is. The first figure is the share answered from the cache. Under it is how many of those answers were wrong.
 - Table headers: Limit, Keep that many answers, Keep each for that many questions. Rows: 100, 300, 1,000, 3,000, None. A cell gives the share answered and, under it, "{share} wrong". In the row "None" both cells are the same run.
-- At {line}, a cache with room for 1,000 answers gave {hits-1000} of them from the cache, against {hits-all} for one that never forgets and ends up holding {held-all} answers. Room for 3,000 was enough to answer {kept-3000} as many. Which answer goes matters too: when the oldest one made room, and not the least recently used, room for 1,000 gave {oldest-1000}. A limit on age costs more than a limit on size at every line, because an answer goes when its time is up, however often it is used.
-- What this cannot show is the good that forgetting does. The dataset holds no answers, so none can go out of date, and an expiry only costs here. It has no dates either, so the order is a shuffle. Real questions may come in bursts, and a small cache may do better on those. And the wrong share is not to be set against the one in the test above: here every kind of question is stored sooner or later, and in that test about half of them never were.
+- At {line}, a cache with room for 1,000 answered {hits-thousand} questions. One that never forgets answered {hits-all}, and ended up holding {held-all} answers. Room for 3,000 was enough to answer {kept-three-thousand} as many. Which answer goes matters too: when the oldest one made room, and not the one unused the longest, room for 1,000 answered {oldest-thousand}. A limit on age never did better than the same limit on size, at any line. An answer goes when its time is up, however often it is used.
+- What this cannot show is the good that forgetting does. The dataset holds no answers, so none can go out of date, and a limit on age only costs here. It has no dates either, so the order is a shuffle. Real questions may come in bursts, and a small cache may do better on those. And the wrong shares here are not to be set against the ones further up. At {line}, every kind of question gets stored sooner or later in this run, and in that test about half of them never were.
 
 Roadmap: "Forget old answers" turns to Shipped.
 
