@@ -29,7 +29,7 @@ export interface CacheOptions {
   maxEntries?: number;
   /** How long an answer is kept after it was stored, in milliseconds. Giving it out does not renew it. No limit by default. */
   ttl?: number;
-  /** The time in milliseconds. `Date.now` by default. */
+  /** The time in milliseconds. `Date.now` by default. Setting it back makes the answers stored before live that much longer. */
   now?: () => number;
 }
 
