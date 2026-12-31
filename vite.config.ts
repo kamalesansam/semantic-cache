@@ -2,11 +2,13 @@ import { readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { gzipSync } from "node:zlib";
 import { defineConfig, type Plugin } from "vite";
+import type { ReplayResults } from "./src/replay-results.ts";
 import type { Results } from "./src/results.ts";
 import { fillSlots, siteSlots } from "./src/site.ts";
 
 const base = "/semantic-cache/";
 const results = JSON.parse(readFileSync("results/results.json", "utf8")) as Results;
+const replay = JSON.parse(readFileSync("results/replay.json", "utf8")) as ReplayResults;
 
 /** The ONNX Runtime file the page downloads: its size unpacked, which the progress counts, and about what it costs on the wire. */
 const runtime = readFileSync(
@@ -26,7 +28,7 @@ function resultsInHtml(): Plugin {
     name: "results-in-html",
     transformIndexHtml: {
       order: "pre",
-      handler: (html) => fillSlots(html, siteSlots(results, megabytes)),
+      handler: (html) => fillSlots(html, siteSlots(results, replay, megabytes)),
     },
   };
 }

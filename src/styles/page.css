@@ -563,6 +563,42 @@ div.prose {
   min-height: calc(4 * var(--lh-ui) * var(--fs-label));
 }
 
+/* The replay: a strip of bars for each size of cache, its name and total over the bars. */
+.strips,
+.strips ol {
+  display: grid;
+  gap: var(--s3);
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--s1);
+}
+
+.strip-total {
+  font-weight: 600;
+}
+
+.strip-bars {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: var(--strip);
+  border: solid var(--fg);
+  border-width: var(--hairline) 0;
+  border-top-color: var(--quiet);
+  fill: var(--fg);
+}
+
+.strips-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-small);
+  line-height: 1;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -590,6 +626,15 @@ tbody :is(th, td) {
 
 td span {
   display: block;
+}
+
+td b {
+  font-weight: 400;
+}
+
+caption {
+  padding-bottom: var(--s1);
+  text-align: left;
 }
 
 /* What comes next, and the credit */
@@ -726,5 +771,23 @@ footer p {
 
   .curve .caption:last-child {
     min-height: calc(2 * var(--lh-ui) * var(--fs-label));
+  }
+
+  .strip {
+    grid-template-columns: var(--strip-name) minmax(0, 1fr) var(--strip-total);
+    align-items: end;
+    gap: var(--s3);
+  }
+
+  .strip-bars {
+    grid-area: auto;
+  }
+
+  .strip-total {
+    text-align: right;
+  }
+
+  .strips-foot {
+    margin-inline: calc(var(--strip-name) + var(--s3)) calc(var(--strip-total) + var(--s3));
   }
 }
