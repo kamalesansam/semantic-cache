@@ -83,7 +83,7 @@ Source: `results/replay.json`, written by `npm run replay` on 2026-12-31 and mea
 - **The order is a shuffle.** The dataset has no dates and no popularity. Over 100 shuffles, room for 1,000 gave between 2,547 and 2,736 hits. Traffic with bursts or popular questions would look different, and may suit a small cache better.
 - **Expiry shows only its cost here.** It exists for answers that stop being true, and this dataset has no answers. So the table says what a lifetime costs and nothing about what it is worth. An age is counted in questions, since hours would need a rate of arrival nobody measured.
 - **The wrong shares cannot be compared with the first table's.** There, 38 of the 77 needs are never stored. Here every need is stored sooner or later.
-- The order, the limits and the 100 shuffles were committed and pushed before the replay first ran, in [#PRNUM](https://github.com/kamalesansam/semantic-cache/pull/PRNUM).
+- The order, the limits and the 100 shuffles were committed and pushed before the replay first ran, in [#10](https://github.com/kamalesansam/semantic-cache/pull/10).
 
 ## Use it
 
