@@ -1,0 +1,362 @@
+{
+  "line": 0.9,
+  "sortedBy": "Claude, the AI model that helped write this repository, by reading each pair. No person has checked the list.",
+  "causes": {
+    "labels": "Both questions want the same answer, and the dataset files them under two labels.",
+    "detail": "Nearly the same question, and one word changes what is asked.",
+    "direction": "The same words about money going the other way.",
+    "need": "Alike in words, and a different thing is wanted."
+  },
+  "pairs": [
+    {
+      "asked": "How do I reset my PIN?",
+      "stored": "How can I reset my PIN?",
+      "cause": "labels"
+    },
+    {
+      "asked": "When will my transfer go through?",
+      "stored": "When will my transfer come through?",
+      "cause": "labels"
+    },
+    {
+      "asked": "how many transactions can i make with a disposable card",
+      "stored": "How many transactions can I make on my disposable card?",
+      "cause": "labels"
+    },
+    {
+      "asked": "How do I top up my card?",
+      "stored": "How do I top up on my card?",
+      "cause": "labels"
+    },
+    {
+      "asked": "Why was my Payment declined",
+      "stored": "Why did my payment get declined?",
+      "cause": "labels"
+    },
+    {
+      "asked": "Can I get my card expedited?",
+      "stored": "Is there a way I can get my card expedited?",
+      "cause": "labels"
+    },
+    {
+      "asked": "I would like to know why my payment is still pending, can you help?",
+      "stored": "Why is my payment still pending?",
+      "cause": "labels"
+    },
+    {
+      "asked": "Is it possible for me to get a virtual card?",
+      "stored": "can i get a virtual card",
+      "cause": "labels"
+    },
+    {
+      "asked": "What is needed to prove my identity?",
+      "stored": "What do I have to do to prove my identity?",
+      "cause": "labels"
+    },
+    {
+      "asked": "Where can I find the card PIN?",
+      "stored": "Where do I find PIN for my card?",
+      "cause": "labels"
+    },
+    {
+      "asked": "Why hasn't my transfer gone through yet?",
+      "stored": "Why hasn't my transfer gone through",
+      "cause": "labels"
+    },
+    {
+      "asked": "Is there a transfer fee?",
+      "stored": "Is there a fee to make a transfer?",
+      "cause": "labels"
+    },
+    {
+      "asked": "How do I find my card PIN?",
+      "stored": "Where do I find PIN for my card?",
+      "cause": "labels"
+    },
+    {
+      "asked": "Someone stole my cards!",
+      "stored": "Someone stole my card!",
+      "cause": "labels"
+    },
+    {
+      "asked": "How can I top-up my card?",
+      "stored": "How do I top up using my card?",
+      "cause": "detail"
+    },
+    {
+      "asked": "What can I do to verify my identity?",
+      "stored": "How to verify my identity",
+      "cause": "labels"
+    },
+    {
+      "asked": "How do I go forth on verifying my identity?",
+      "stored": "How to verify my identity",
+      "cause": "labels"
+    },
+    {
+      "asked": "I need to verify my identity",
+      "stored": "I need help verifying my identity.",
+      "cause": "labels"
+    },
+    {
+      "asked": "What are the steps to verify my identity?",
+      "stored": "How to verify my identity",
+      "cause": "labels"
+    },
+    {
+      "asked": "What should I do to verify my identity?",
+      "stored": "How to verify my identity",
+      "cause": "labels"
+    },
+    {
+      "asked": "how long do money transfers take?",
+      "stored": "How long does it take for money to transfer?",
+      "cause": "labels"
+    },
+    {
+      "asked": "Why was I unable to do a transfer?",
+      "stored": "Why can I not do a transfer",
+      "cause": "labels"
+    },
+    {
+      "asked": "What steps do I take to verify my identity?",
+      "stored": "How to verify my identity",
+      "cause": "labels"
+    },
+    {
+      "asked": "Can I exchange currencies?",
+      "stored": "Is it possible to exchange currencies?",
+      "cause": "labels"
+    },
+    {
+      "asked": "When will my card arrive?",
+      "stored": "When will my new card arrive?",
+      "cause": "labels"
+    },
+    {
+      "asked": "What do I need to verify my identity",
+      "stored": "How to verify my identity",
+      "cause": "labels"
+    },
+    {
+      "asked": "Where do I verify my identity?",
+      "stored": "How to verify my identity",
+      "cause": "labels"
+    },
+    {
+      "asked": "How long does it take for a transfer?",
+      "stored": "How long does transfers take?",
+      "cause": "labels"
+    },
+    {
+      "asked": "What do I need to do to verify my identity?",
+      "stored": "How to verify my identity",
+      "cause": "labels"
+    },
+    {
+      "asked": "I need to verify my identity, but how do I do that?",
+      "stored": "How to verify my identity",
+      "cause": "labels"
+    },
+    {
+      "asked": "I will need to get a new card soon, how do I order?",
+      "stored": "I need to order a new card.",
+      "cause": "labels"
+    },
+    {
+      "asked": "I need to do a refund",
+      "stored": "I need my refund",
+      "cause": "need"
+    },
+    {
+      "asked": "Why did my top up not work?",
+      "stored": "Is my top up not working?",
+      "cause": "labels"
+    },
+    {
+      "asked": "What are the steps I need to take to verify my identity?",
+      "stored": "How to verify my identity",
+      "cause": "labels"
+    },
+    {
+      "asked": "I would like to know how I can verify my Identity.",
+      "stored": "I need help verifying my identity.",
+      "cause": "labels"
+    },
+    {
+      "asked": "When can I expect to receive my new card?",
+      "stored": "When will I recieve my new card?",
+      "cause": "labels"
+    },
+    {
+      "asked": "How much does it cost in fees to use your card?",
+      "stored": "What is the fee charged for using my card?",
+      "cause": "labels"
+    },
+    {
+      "asked": "What do you need to verify my identity?",
+      "stored": "How to verify my identity",
+      "cause": "labels"
+    },
+    {
+      "asked": "How long until my transfer goes through?",
+      "stored": "How long does it take for the transfer to go through?",
+      "cause": "labels"
+    },
+    {
+      "asked": "My top-up isn't working.",
+      "stored": "Is my top up not working?",
+      "cause": "labels"
+    },
+    {
+      "asked": "How do I activate a new card?",
+      "stored": "How do I activate and link my new card?",
+      "cause": "detail"
+    },
+    {
+      "asked": "Help me find my card pin!",
+      "stored": "Where do I find PIN for my card?",
+      "cause": "labels"
+    },
+    {
+      "asked": "Why did it decline my payment?",
+      "stored": "Why did my payment get declined?",
+      "cause": "labels"
+    },
+    {
+      "asked": "I can't transfer money from my account.",
+      "stored": "I cant transfer money into my account",
+      "cause": "direction"
+    },
+    {
+      "asked": "When will the transfer go through?",
+      "stored": "When will my transfer come through?",
+      "cause": "labels"
+    },
+    {
+      "asked": "I cannot locate the card PIN.",
+      "stored": "Where do I find PIN for my card?",
+      "cause": "labels"
+    },
+    {
+      "asked": "Why is my transfer not done yet?",
+      "stored": "Why has my transfer not arrived yet?",
+      "cause": "labels"
+    },
+    {
+      "asked": "I don't think my top up is working correctly",
+      "stored": "Is my top up not working?",
+      "cause": "labels"
+    },
+    {
+      "asked": "Is there a way to obtain a virtual card?",
+      "stored": "can i get a virtual card",
+      "cause": "labels"
+    },
+    {
+      "asked": "What can I use a virtual disposable card for?",
+      "stored": "What can I do with a disposable virtual card?",
+      "cause": "labels"
+    },
+    {
+      "asked": "I need to find out why my transfer didn't get there.",
+      "stored": "How can I find out why my transfer didn't go through?",
+      "cause": "labels"
+    },
+    {
+      "asked": "I can not find my card pin.",
+      "stored": "Where do I find PIN for my card?",
+      "cause": "labels"
+    },
+    {
+      "asked": "My transfer hasn't gone through yet.",
+      "stored": "I believe that my transfer hasn't gone through.",
+      "cause": "labels"
+    },
+    {
+      "asked": "If I need a PIN for my card, where is it located?",
+      "stored": "Where do I find PIN for my card?",
+      "cause": "labels"
+    },
+    {
+      "asked": "I got my new card. How do I activate it?",
+      "stored": "How do I activate and link my new card?",
+      "cause": "detail"
+    },
+    {
+      "asked": "Please help in finding my card PIN, thank you!",
+      "stored": "Where do I find PIN for my card?",
+      "cause": "labels"
+    },
+    {
+      "asked": "What are the steps in order to activate my new card?",
+      "stored": "How do I activate and link my new card?",
+      "cause": "detail"
+    },
+    {
+      "asked": "When will the card arrive?",
+      "stored": "When will my new card arrive?",
+      "cause": "labels"
+    },
+    {
+      "asked": "How does my identity get verified?",
+      "stored": "Why does my identity need to be verified?",
+      "cause": "detail"
+    },
+    {
+      "asked": "Are virtual cards available to get?",
+      "stored": "can i get a virtual card",
+      "cause": "labels"
+    },
+    {
+      "asked": "What do I need to do to activate my new card?",
+      "stored": "How do I activate and link my new card?",
+      "cause": "detail"
+    },
+    {
+      "asked": "why isnt top up working",
+      "stored": "Is my top up not working?",
+      "cause": "labels"
+    },
+    {
+      "asked": "I accidentally blocked my PIN. How do I reset it?",
+      "stored": "How can I reset my PIN?",
+      "cause": "detail"
+    },
+    {
+      "asked": "Problems with top up",
+      "stored": "Problem with my top up going through",
+      "cause": "labels"
+    },
+    {
+      "asked": "I have a top up that didn't go through. Why?",
+      "stored": "Why has my top up not gone through yet?",
+      "cause": "labels"
+    },
+    {
+      "asked": "How do you verify an identity?",
+      "stored": "How to verify my identity",
+      "cause": "labels"
+    },
+    {
+      "asked": "Am I able to exchange currencies?",
+      "stored": "Is it possible to exchange currencies?",
+      "cause": "labels"
+    },
+    {
+      "asked": "Can I order a virtual card?",
+      "stored": "can i get a virtual card",
+      "cause": "labels"
+    },
+    {
+      "asked": "When I try and to buy something using my card it keeps getting declined.",
+      "stored": "I keep trying to use my card to buy some things and you keep declining it. Why? I've tried multiple times to make it go through but it won't.",
+      "cause": "labels"
+    },
+    {
+      "asked": "why do your exchange rates change",
+      "stored": "Why did my exchange rate change?",
+      "cause": "detail"
+    }
+  ]
+}

@@ -40,6 +40,8 @@ jobs:
         run: npm run eval:check
       - name: Replay the questions again and compare with results/replay.json
         run: npm run replay:check
+      - name: Learn the lines again and compare with results/learned.json
+        run: npm run learn:check
       - run: npm run build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

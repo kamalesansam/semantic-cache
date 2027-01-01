@@ -1,5 +1,6 @@
 import { tally, type Tally } from "./core/outcomes.ts";
 import { wrongShare } from "./core/choose.ts";
+import type { LearnedResults, Method } from "./learned-results.ts";
 import type { Kept, ReplayResults } from "./replay-results.ts";
 import type { Half, Pair, Results } from "./results.ts";
 
@@ -193,6 +194,45 @@ export function pickRows({ choice }: Results): string {
     .map(
       ({ target, line }) =>
         `<tr><th scope="row">${100 * target}%</th><td>${line.toFixed(2)}</td>${cell(choice.tuning, line)}${cell(choice.report, line)}</tr>`,
+    )
+    .join("\n");
+}
+
+/** The drawing of the learned lines stops at the highest target. */
+const LEARNED_TOP = 0.1;
+const learnedPoint = (
+  { hits, wrong }: { hits: number; wrong: number },
+  asked: number,
+): [x: string, y: string] => [
+  ((100 * hits) / asked).toFixed(2),
+  (100 * (1 - wrong / asked / LEARNED_TOP)).toFixed(2),
+];
+
+export const learnedAxis = (): string =>
+  [0.1, 0.05, 0]
+    .map((share) => `<span style="top:${100 * (1 - share / LEARNED_TOP)}%">${100 * share}%</span>`)
+    .join("");
+
+/** Every single line as one stroke, and the learned lines as a square for each target, its name over it. */
+export function learnedPlot({ strict, asked }: LearnedResults): string {
+  const path = strict.lines
+    .filter(({ wrong }) => wrong / asked <= LEARNED_TOP)
+    .map((line, i) => `${i === 0 ? "M" : "L"}${learnedPoint(line, asked).join(" ")}`)
+    .join("");
+  const squares = strict.targets.map(({ target, bound }) => {
+    const [x, y] = learnedPoint(bound.first, asked);
+    return `<span class="curve-mark mark-tuning" style="left:${x}%;top:${y}%"><span class="mark-name num">${100 * target}%</span></span>`;
+  });
+  return `<svg class="curve-strokes" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="stroke-report" d="${path}"/></svg>${squares.join("")}`;
+}
+
+export function learnedRows({ strict }: LearnedResults): string {
+  const cell = ({ held, hits }: Method): string =>
+    `<td>${held}<span>${percent(hits, 1)}</span></td>`;
+  return strict.targets
+    .map(
+      ({ target, single, stricter, bound }) =>
+        `<tr><th scope="row">${100 * target}%</th>${cell(single)}${cell(stricter)}${cell(bound)}</tr>`,
     )
     .join("\n");
 }

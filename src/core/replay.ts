@@ -114,6 +114,8 @@ export interface ReplayOptions extends ShelfOptions {
   block: number;
   /** Forget the oldest answer instead of the least recently used one, to see what the difference is worth. */
   oldestFirst?: boolean;
+  /** Whether a stored answer is right for a question. By default, when the two have one need. */
+  sameAnswer?: (stored: number, asked: number) => boolean;
 }
 
 /** Answers given from the cache and how many of them were wrong, for each block of arrivals. */
@@ -130,7 +132,14 @@ export interface Replayed {
 export function replay(
   { needs, sameWords }: Stream,
   { start, ids, similarities }: Neighbours,
-  { threshold, order, block, oldestFirst = false, ...limits }: ReplayOptions,
+  {
+    threshold,
+    order,
+    block,
+    oldestFirst = false,
+    sameAnswer = (stored, asked) => needs[stored] === needs[asked],
+    ...limits
+  }: ReplayOptions,
 ): Replayed {
   const shelf = new Shelf<number>(limits);
   const held = new Uint8Array(needs.length);
@@ -161,7 +170,7 @@ export function replay(
     if (stored >= 0) {
       const at = Math.floor(now / block);
       hits[at]!++;
-      if (needs[stored] !== needs[question]) wrong[at]!++;
+      if (!sameAnswer(stored, question)) wrong[at]!++;
       if (!oldestFirst) shelf.use(stored);
       continue;
     }

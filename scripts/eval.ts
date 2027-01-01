@@ -20,10 +20,12 @@ import type { Question, Questions } from "../src/core/questions.ts";
 import { compareResults } from "../src/core/reproduce.ts";
 import { splitNeeds } from "../src/core/split.ts";
 import { VectorIndex, type Neighbour } from "../src/core/vector-index.ts";
+import type { Causes } from "../src/learned-results.ts";
 import type { PageData } from "../src/page-data.ts";
 import type { Half, Pair, Results } from "../src/results.ts";
 import {
   BROWSER_DTYPE,
+  CAUSES_PATH,
   DATASET,
   EMBEDDER,
   EVAL_DTYPE,
@@ -137,6 +139,16 @@ for (const [text, need] of asked) {
 const overlap = [asked.find(([t]) => t === OVERLAP[0]), stored.find(([t]) => t === OVERLAP[1])];
 if (!overlap[0] || !overlap[1] || overlap[0][1] === overlap[1][1])
   throw new Error("the pair that shows overlapping labels is gone");
+
+/** The list sorted by hand has to name the wrong answers at the starting line, each once and no others. */
+const causes = JSON.parse(await readFile(CAUSES_PATH, "utf8")) as Causes;
+const named = (pairs: { asked: string; stored: string }[]): string =>
+  JSON.stringify(pairs.map((p) => [p.asked, p.stored]).sort());
+const wrongPairs = matches.flatMap(({ stored: id, similarity, same }, i) =>
+  similarity >= START_LINE && !same ? [{ asked: asked[i]![0], stored: stored[id]![0] }] : [],
+);
+if (named(causes.pairs) !== named(wrongPairs))
+  throw new Error(`${CAUSES_PATH} does not name the wrong answers at ${START_LINE}`);
 
 const example = asked.findIndex(([t]) => t === EXAMPLE);
 if (example < 0) throw new Error(`the example is not in the data: ${EXAMPLE}`);

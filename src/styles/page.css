@@ -468,9 +468,13 @@ div.prose {
   gap: var(--s1) var(--s4);
 }
 
+.curve-key li {
+  display: flex;
+  gap: var(--s1);
+}
+
 .curve-key svg {
-  margin-inline-end: var(--s1);
-  vertical-align: middle;
+  flex: none;
 }
 
 .stroke-tuning,
@@ -535,6 +539,16 @@ div.prose {
   width: var(--point-hollow);
   height: var(--point-hollow);
   border: 2px solid var(--fg);
+}
+
+/* The target a square stands for, over it and clear of the stroke. */
+.mark-name {
+  position: absolute;
+  bottom: calc(100% + var(--s1));
+  left: 50%;
+  font-size: var(--fs-small);
+  line-height: 1;
+  transform: translateX(-50%);
 }
 
 .mark-report {
