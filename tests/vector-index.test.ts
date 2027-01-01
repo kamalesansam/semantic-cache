@@ -64,3 +64,12 @@ test("after removals it finds what a new index of the rows left would find", () 
   );
   expect(() => new VectorIndex(4).remove(0)).toThrow("no vector 0");
 });
+
+test("the array an index was made from is never written to", () => {
+  const given = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0]);
+  const index = new VectorIndex(4, given);
+  index.remove(0);
+  index.add(unit([0, 0, 1, 0]));
+  expect([...given]).toEqual([1, 0, 0, 0, 0, 1, 0, 0]);
+  expect(index.nearest(unit([0, 0, 1, 0]))).toEqual([{ id: 1, similarity: 1 }]);
+});

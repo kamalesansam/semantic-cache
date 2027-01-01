@@ -73,15 +73,12 @@ export class SemanticCache<Answer> {
   }
 
   async lookup(question: string): Promise<Lookup<Answer>> {
-    this.dropExpired();
-    const same = this.exact.get(exactKey(question));
-    if (same) {
-      this.shelf.use(same);
-      return { kind: "exact", entry: same.entry, similarity: 1 };
-    }
+    const before = this.sameWords(question);
+    if (before) return before;
     const vector = await this.options.embed(question);
-    // Embedding takes time, and an answer can expire in it.
-    this.dropExpired();
+    // Embedding takes time. An answer can expire in it, and the same words can be stored.
+    const since = this.sameWords(question);
+    if (since) return since;
     const [best] = this.index.nearest(vector);
     if (!best) return { kind: "miss", nearest: null, vector };
     const row = this.rows[best.id]!;
@@ -122,6 +119,9 @@ export class SemanticCache<Answer> {
     const key = exactKey(question);
     const already = this.running.get(key);
     if (already) return { answer: await already, from: "cache" };
+    // That call can also have ended since the lookup did.
+    const since = this.sameWords(question);
+    if (since) return { answer: since.entry.answer, from: "cache" };
     const call = callModel(question);
     this.running.set(key, call);
     try {
@@ -132,6 +132,16 @@ export class SemanticCache<Answer> {
       this.running.delete(key);
     }
   }
+
+  /** The answer stored for these very words, if it can still be given. */
+  private sameWords(question: string): Extract<Lookup<Answer>, { kind: "exact" }> | undefined {
+    this.dropExpired();
+    const row = this.exact.get(exactKey(question));
+    if (!row) return undefined;
+    this.shelf.use(row);
+    return { kind: "exact", entry: row.entry, similarity: 1 };
+  }
+
   private dropExpired(): void {
     for (const row of this.shelf.expire(this.now())) this.drop(row);
   }

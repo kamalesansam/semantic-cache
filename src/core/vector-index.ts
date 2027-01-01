@@ -15,13 +15,14 @@ export class VectorIndex {
   private rows: Float32Array;
   private count = 0;
 
+  /** Starts with a copy of `vectors`, row by row, so the caller's array is never written to. */
   constructor(dims: number, vectors: Float32Array = new Float32Array(0)) {
     if (!Number.isInteger(dims) || dims <= 0)
       throw new Error(`dims must be a positive integer, got ${dims}`);
     if (vectors.length % dims !== 0)
       throw new Error(`${vectors.length} values do not divide into rows of ${dims}`);
     this.dims = dims;
-    this.rows = vectors;
+    this.rows = vectors.slice();
     this.count = vectors.length / dims;
   }
 
