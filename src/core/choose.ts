@@ -3,13 +3,20 @@ import type { Tally } from "./outcomes.ts";
 /** Wrong answers as a share of the answers given: what somebody who gets a cached answer faces. */
 export const wrongShare = ({ hits, wrong }: Tally): number => (hits === 0 ? 0 : wrong / hits);
 
+/** Wrong answers as a share of every question asked: what the vCache paper holds to its target. */
+export const wrongOfAll = ({ asked, wrong }: Tally): number => wrong / asked;
+
 /**
  * The lowest line whose wrong share is within the target, so the most answers the target allows.
  * Undefined when no line that answers anything holds it.
  */
-export function chooseLine(tallies: readonly Tally[], target: number): Tally | undefined {
+export function chooseLine(
+  tallies: readonly Tally[],
+  target: number,
+  share: (tally: Tally) => number = wrongShare,
+): Tally | undefined {
   return tallies
-    .filter((t) => t.hits > 0 && wrongShare(t) <= target)
+    .filter((t) => t.hits > 0 && share(t) <= target)
     .reduce<Tally | undefined>(
       (low, t) => (!low || t.threshold < low.threshold ? t : low),
       undefined,
@@ -36,3 +43,7 @@ export function summarise(
     high: at(0.95),
   };
 }
+
+/** The most questions any one line answers with no more wrong answers than this. */
+export const mostWithin = (tallies: readonly Tally[], wrong: number): number =>
+  Math.max(0, ...tallies.filter((t) => t.wrong <= wrong).map((t) => t.hits));

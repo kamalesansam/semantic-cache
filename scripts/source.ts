@@ -45,5 +45,8 @@ export const QUESTIONS_PATH = "data/questions.json";
 export const VECTORS_DIR = "data/vectors";
 export const RESULTS_PATH = "results/results.json";
 export const REPLAY_PATH = "results/replay.json";
+export const LEARNED_PATH = "results/learned.json";
+/** The wrong answers at the starting line, sorted by cause. Written by hand, not by a script. */
+export const CAUSES_PATH = "results/causes.json";
 /** Files the page downloads after its first view, or only on request. Built, never committed. */
 export const PAGE_DATA_DIR = "public/data";

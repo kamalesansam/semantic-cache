@@ -1,4 +1,4 @@
-/** Compares one part of the pairs for scripts/replay.ts and posts what it found. */
+/** Compares one part of the pairs for scripts/neighbours.ts and posts what it found. */
 import { parentPort, workerData } from "node:worker_threads";
 import { findPairs } from "../src/core/replay.ts";
 

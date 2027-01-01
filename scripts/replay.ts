@@ -9,30 +9,12 @@
  * Writes results/replay.json, or with --check compares it with a fresh run.
  */
 import { readFile, writeFile } from "node:fs/promises";
-import { availableParallelism } from "node:os";
-import { join } from "node:path";
-import { Worker } from "node:worker_threads";
-import { exactKey } from "../src/core/normalize.ts";
-import type { Questions } from "../src/core/questions.ts";
-import {
-  listNeighbours,
-  replay,
-  type Pairs,
-  type Replayed,
-  type Stream,
-} from "../src/core/replay.ts";
+import { replay, type Replayed } from "../src/core/replay.ts";
 import { compareReplays } from "../src/core/reproduce.ts";
 import { seeded, shuffled } from "../src/core/split.ts";
 import type { ReplayResults } from "../src/replay-results.ts";
-import type { PairsJob } from "./pairs-worker.ts";
-import {
-  EMBEDDER,
-  EVAL_DTYPE,
-  QUESTIONS_PATH,
-  REPLAY_PATH,
-  START_LINE,
-  VECTORS_DIR,
-} from "./source.ts";
+import { loadStream } from "./neighbours.ts";
+import { REPLAY_PATH, START_LINE } from "./source.ts";
 
 /** Fixed before any figure of the replay was seen, and not tuned since. */
 const SEED = 1;
@@ -43,46 +25,7 @@ const AGES = [100, 300, 1000, 3000];
 const ORDERS = 100;
 const LINES = Array.from({ length: 51 }, (_, i) => (50 + i) / 100);
 
-const { needs, stored, asked } = JSON.parse(await readFile(QUESTIONS_PATH, "utf8")) as Questions;
-const questions = [...stored, ...asked];
-
-const parts = await Promise.all(
-  ["stored", "asked"].map((name) => readFile(join(VECTORS_DIR, `${name}.${EVAL_DTYPE}.bin`))),
-);
-const vectors = new Float32Array(new SharedArrayBuffer(Buffer.concat(parts).length));
-new Uint8Array(vectors.buffer).set(Buffer.concat(parts));
-if (vectors.length !== questions.length * EMBEDDER.dims)
-  throw new Error(`the vectors hold ${vectors.length} values. Run npm run embed.`);
-
-const first = new Map<string, number>();
-const sameWords = questions.map(([text], i) => {
-  const key = exactKey(text);
-  if (!first.has(key)) first.set(key, i);
-  return first.get(key)!;
-});
-const stream: Stream = { needs: questions.map(([, need]) => need), sameWords };
-
-/** 86 million comparisons, shared between the processor's cores. */
-const threads = Math.min(8, availableParallelism());
-const neighbours = listNeighbours(
-  questions.length,
-  await Promise.all(
-    Array.from({ length: threads }, (_, part) => {
-      const { promise, resolve, reject } = Promise.withResolvers<Pairs>();
-      const job: PairsJob = {
-        vectors,
-        dims: EMBEDDER.dims,
-        floor: LINES[0]!,
-        part,
-        parts: threads,
-      };
-      new Worker(new URL("./pairs-worker.ts", import.meta.url), { workerData: job })
-        .once("message", resolve)
-        .once("error", reject);
-      return promise;
-    }),
-  ),
-);
+const { needs, questions, stream, neighbours } = await loadStream(LINES[0]!);
 
 const orderOf = (seed: number): number[] =>
   shuffled([...questions.keys()], seeded(seed)).slice(0, ARRIVALS);

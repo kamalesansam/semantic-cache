@@ -1,3 +1,4 @@
+import type { LearnedMethod, LearnedResults, Method, Reading } from "../learned-results.ts";
 import type { ReplayResults } from "../replay-results.ts";
 import type { Results } from "../results.ts";
 import type { Tally } from "./outcomes.ts";
@@ -7,7 +8,7 @@ import type { Tally } from "./outcomes.ts";
  * different processors, so a question whose similarity lies on a line can fall to its other side.
  * The 8-bit build differs more between processors than full precision does. One question over a line
  * can turn a halving that held its target into one that did not, so those counts get room of their own.
- * In the replay each answer decides what is stored next, so one question over a line can move others.
+ * In the replays each answer decides what is stored next, so one question over a line can move others.
  */
 export const TOLERANCE = {
   full: 3,
@@ -16,6 +17,7 @@ export const TOLERANCE = {
   draws: 25,
   share: 0.01,
   replay: 40,
+  halvings: 8,
 } as const;
 
 const COUNTS = ["asked", "hits", "wrong", "missed"] as const;
@@ -153,5 +155,57 @@ export function compareReplays(
     for (const [i, blocks] of size.blocks.entries())
       if (blocks.reduce((sum, n) => sum + n, 0) !== size.hits[i])
         problems.push(`the blocks for ${size.limit} at ${committed.lines[i]} do not add up`);
+  return { problems, largest };
+}
+
+/**
+ * The learning cache is a chain: one question over a line changes what is stored and learned after
+ * it. So its counts get the replay's room, and the shares over all halvings a narrow one.
+ */
+export function compareLearned(
+  committed: LearnedResults,
+  fresh: LearnedResults,
+): { problems: string[]; largest: number } {
+  const rules = (r: LearnedResults): string =>
+    JSON.stringify([
+      [r.halvings, r.seed, r.asked, r.overlapping],
+      [r.strict, r.loose].map((reading) => [
+        reading.targets.map((t) => [t.target, t.line]),
+        reading.lines.map((l) => l.threshold),
+      ]),
+    ]);
+  if (rules(committed) !== rules(fresh))
+    return { problems: ["the comparison was made by other rules"], largest: Infinity };
+  const figures = (
+    reading: Reading,
+  ): { counts: number[]; shares: number[]; halvings: number[] } => {
+    const methods: (Method | LearnedMethod)[] = reading.targets.flatMap((t) => [
+      t.single,
+      t.bound,
+      t.mean,
+    ]);
+    return {
+      counts: [...methods.map((m) => m.first), ...reading.lines].flatMap((m) => [m.hits, m.wrong]),
+      shares: methods.flatMap((m) => [
+        m.hits,
+        m.wrong,
+        m.high,
+        ...("rival" in m ? [m.rival, m.compared] : []),
+      ]),
+      halvings: methods.flatMap((m) => [m.held, ...("ahead" in m ? [m.ahead] : [])]),
+    };
+  };
+  const problems: string[] = [];
+  let largest = 0;
+  for (const name of ["strict", "loose"] as const) {
+    const [was, now] = [figures(committed[name]), figures(fresh[name])];
+    const gap = (key: keyof typeof was): number =>
+      Math.max(...was[key].map((n, i) => Math.abs(n - now[key][i]!)));
+    largest = Math.max(largest, gap("counts"));
+    if (gap("counts") > TOLERANCE.replay) problems.push(`a count differs by ${gap("counts")}`);
+    if (gap("shares") > TOLERANCE.share) problems.push(`a share differs by ${gap("shares")}`);
+    if (gap("halvings") > TOLERANCE.halvings)
+      problems.push(`a count of halvings differs by ${gap("halvings")}`);
+  }
   return { problems, largest };
 }
