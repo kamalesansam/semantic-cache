@@ -111,7 +111,7 @@
           </tbody>
         </table>
         <div class="prose">
-          <p>The dataset holds questions and no answers. It labels each question with the need behind it, so here a stored answer counts as right when both questions have the same label. Some labels overlap: <q data-quoted>How do I reset my PIN?</q> and <q data-quoted>How can I reset my PIN?</q> carry different ones. Of the <span class="num">{{wrong}}</span> wrong answers at <span class="num">{{line}}</span>, <span class="num">{{cause-labels}}</span> are pairs like that, where both questions want the same answer. In <span class="num">{{cause-detail}}</span>, one detail differs. <span class="num">{{cause-other}}</span> are further apart. So the cache is probably wrong less often than these figures say. An AI model sorted the pairs by reading them, and no person has checked its list.</p>
+          <p>The dataset holds questions and no answers. It labels each question with the need behind it, so here a stored answer counts as right when both questions have the same label. Some labels overlap: <q data-quoted>How do I reset my PIN?</q> and <q data-quoted>How can I reset my PIN?</q> carry different ones. Of the <span class="num">{{wrong}}</span> wrong answers at <span class="num">{{line}}</span>, <span class="num">{{cause-labels}}</span> are pairs like that, where both questions want the same answer. In <span class="num">{{cause-detail}}</span>, one detail differs. <span class="num">{{cause-other}}</span> are further apart. So the cache is probably wrong less often than these figures say. An AI model sorted the pairs by reading them, and no person has checked its list. The answers counted as right were not read.</p>
           <p>The cache was filled with only <span class="num">{{stored-needs}}</span> of the dataset's <span class="num">{{needs}}</span> kinds of question, on purpose. So <span class="num">{{unanswerable}}</span> of the <span class="num">{{asked}}</span> test questions ask for something it has never answered, as new questions do. That choice weighs on the figures: at <span class="num">{{line}}</span>, <span class="num">{{wrong-on-new}}</span> of the <span class="num">{{wrong}}</span> wrong answers went to those. The page starts at <span class="num">{{line}}</span>, a round number. The next section chooses one by measurement.</p>
           <p>One command, npm run eval, rebuilds every figure from the pinned data and model, and each pull request checks it. The build of the model that a browser can load reads likeness a little lower: at <span class="num">{{line}}</span> it answers <span class="num">{{browser-hits}}</span> questions from the cache, where the full one answers <span class="num">{{hits}}</span>.</p>
         </div>
@@ -123,8 +123,8 @@
         <p class="prose">Say you can accept one wrong answer in twenty. The test questions were split into two halves, so that no kind of question is in both. The first half chose the line: the lowest one, since a lower line answers more, that kept wrong answers within <span class="num">{{target}}</span>. That is <span class="num">{{chosen}}</span>. Then the second half, which had no say, was measured at that line, and <span class="num">{{report-wrong}}</span> of its answers were wrong.</p>
         <figure class="curve" aria-labelledby="curve-text">
           <ul class="curve-key caption">
-            <li><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path class="stroke-tuning" d="M0 8H13M27 8H40"/><rect class="key-hollow" x="13" y="1" width="14" height="14"/></svg>First half chose: <span class="num">{{tuning-asked}}</span> questions</li>
-            <li><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path class="stroke-report" d="M0 8H40"/><rect class="key-solid" x="16" y="4" width="8" height="8"/></svg>Second half checked: <span class="num">{{report-asked}}</span> questions</li>
+            <li><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path class="stroke-tuning" d="M0 8H13M27 8H40"/><rect class="key-hollow" x="13" y="1" width="14" height="14"/></svg><span>First half chose: <span class="num">{{tuning-asked}}</span> questions</span></li>
+            <li><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path class="stroke-report" d="M0 8H40"/><rect class="key-solid" x="16" y="4" width="8" height="8"/></svg><span>Second half checked: <span class="num">{{report-asked}}</span> questions</span></li>
           </ul>
           <p class="axis-name">Wrong, of the answers given</p>
           <div class="curve-drawing" aria-hidden="true">
@@ -161,8 +161,8 @@
         </div>
         <figure class="curve" aria-labelledby="learned-text">
           <ul class="curve-key caption">
-            <li><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path class="stroke-report" d="M0 8H40"/></svg>One line for every question, from <span class="num">1.00</span> down</li>
-            <li><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><rect class="key-hollow" x="13" y="1" width="14" height="14"/></svg>A line learned for each, at four targets</li>
+            <li><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path class="stroke-report" d="M0 8H40"/></svg><span>One line for every question, from <span class="num">1.00</span> down</span></li>
+            <li><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><rect class="key-hollow" x="13" y="1" width="14" height="14"/></svg><span>A line learned for each, at four targets</span></li>
           </ul>
           <p class="axis-name">Wrong, of all questions asked</p>
           <div class="curve-drawing" aria-hidden="true">
@@ -174,17 +174,17 @@
           <p class="caption num" id="learned-text">Lower is safer, and further right answers more. Aimed at {{learned-target}}, the learned lines answered {{first-hits}} with {{first-wrong}} wrong. The best single line with no more wrong answers gave {{first-rival}}.</p>
         </figure>
         <table>
-          <caption>The questions halved in <span class="num">{{halvings}}</span> different ways. First: how many times wrong answers stayed within the target. Under it: the share answered from the cache in the middle case. The last column is the best single line that gave no more wrong answers than the learned ones, picked afterwards.</caption>
+          <caption>The questions halved in <span class="num">{{halvings}}</span> different ways. First: in how many of them wrong answers stayed within the target. Under it: the share answered from the cache, in the middle case. The stricter line was chosen for half of the target.</caption>
           <thead>
-            <tr><th scope="col">Wrong allowed</th><th scope="col">One line</th><th scope="col">Learned lines</th><th scope="col">Best line afterwards</th></tr>
+            <tr><th scope="col">Wrong allowed</th><th scope="col">One line</th><th scope="col">Stricter line</th><th scope="col">Learned lines</th></tr>
           </thead>
           <tbody>
             {{learned-rows}}
           </tbody>
         </table>
         <div class="prose">
-          <p>The learned lines kept within every target, all <span class="num">{{halvings}}</span> times. One line did so about half of the time. That certainty costs answers: at <span class="num">{{learned-target}}</span>, the learned lines answered <span class="num">{{bound-hits}}</span> and one line <span class="num">{{single-hits}}</span>. Some of it is caution, since only <span class="num">{{bound-wrong}}</span> came out wrong where <span class="num">{{learned-target}}</span> was allowed. But one line with no more wrong answers would still have given <span class="num">{{bound-rival}}</span>. Nobody can pick that line in advance.</p>
-          <p>There is a second cost. At <span class="num">{{learned-target}}</span>, the model's answer to <span class="num">{{compared}}</span> of the questions had to be compared with a stored one. Here that is two labels. In real use it would often take another call to a model. And each question came only once, so a stored one learned from about <span class="num">{{lessons}}</span> comparisons on average. Heavier traffic may suit this better, which nobody has measured here.</p>
+          <p>The learned lines kept within every target, all <span class="num">{{halvings}}</span> times. One line did so about half of the time. But there is a simpler way to be careful: choose the one line for half of the target. With <span class="num">{{learned-target}}</span> allowed, that line kept within it <span class="num">{{stricter-held}}</span> times and answered <span class="num">{{stricter-hits}}</span>, where the learned lines answered <span class="num">{{bound-hits}}</span>. So on these questions, one careful line does more. The stricter line was added after the other results had been seen.</p>
+          <p>The learned lines have one thing in their favour: they need no labelled questions to begin with. They pay for it in another way. At <span class="num">{{learned-target}}</span>, the model's answer to <span class="num">{{compared}}</span> of the questions had to be compared with a stored one. Here that is two labels. In real use it would often take another call to a model. And each question came only once, so a stored one learned from about <span class="num">{{lessons}}</span> comparisons on average. Heavier traffic may suit this better, which nobody has measured here.</p>
         </div>
       </section>
 

@@ -181,6 +181,7 @@ export function compareLearned(
   ): { counts: number[]; shares: number[]; halvings: number[] } => {
     const methods: (Method | LearnedMethod)[] = reading.targets.flatMap((t) => [
       t.single,
+      t.stricter,
       t.bound,
       t.mean,
     ]);

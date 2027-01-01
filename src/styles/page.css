@@ -468,9 +468,13 @@ div.prose {
   gap: var(--s1) var(--s4);
 }
 
+.curve-key li {
+  display: flex;
+  gap: var(--s1);
+}
+
 .curve-key svg {
-  margin-inline-end: var(--s1);
-  vertical-align: middle;
+  flex: none;
 }
 
 .stroke-tuning,

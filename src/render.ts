@@ -1,6 +1,6 @@
 import { tally, type Tally } from "./core/outcomes.ts";
 import { wrongShare } from "./core/choose.ts";
-import type { LearnedResults } from "./learned-results.ts";
+import type { LearnedResults, Method } from "./learned-results.ts";
 import type { Kept, ReplayResults } from "./replay-results.ts";
 import type { Half, Pair, Results } from "./results.ts";
 
@@ -226,13 +226,13 @@ export function learnedPlot({ strict, asked }: LearnedResults): string {
   return `<svg class="curve-strokes" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="stroke-report" d="${path}"/></svg>${squares.join("")}`;
 }
 
-export function learnedRows({ strict, halvings }: LearnedResults): string {
-  const cell = (held: number, hits: number): string =>
-    `<td>${held} of ${halvings}<span>${percent(hits, 1)}</span></td>`;
+export function learnedRows({ strict }: LearnedResults): string {
+  const cell = ({ held, hits }: Method): string =>
+    `<td>${held}<span>${percent(hits, 1)}</span></td>`;
   return strict.targets
     .map(
-      ({ target, single, bound }) =>
-        `<tr><th scope="row">${100 * target}%</th>${cell(single.held, single.hits)}${cell(bound.held, bound.hits)}<td>${percent(bound.rival, 1)}</td></tr>`,
+      ({ target, single, stricter, bound }) =>
+        `<tr><th scope="row">${100 * target}%</th>${cell(single)}${cell(stricter)}${cell(bound)}</tr>`,
     )
     .join("\n");
 }

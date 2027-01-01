@@ -138,11 +138,10 @@ export function siteSlots(
       atEachTarget((t) => t.single.held > 0.4 * halvings && t.single.held < 0.6 * halvings),
     ],
     [
-      "the learned lines answer less than the best line afterwards, and that less than the chosen one",
-      atEachTarget((t) => t.bound.hits < t.bound.rival && t.bound.rival < t.single.hits) &&
+      "a stricter single line is nearly as safe as the learned ones and answers more",
+      atEachTarget((t) => t.stricter.held >= 0.9 * halvings && t.stricter.hits > t.bound.hits) &&
         goal.bound.first.hits < bestSingle,
     ],
-    ["the learned lines are cautious", goal.bound.wrong < goal.target / 2],
     [
       "the wrong answers at the starting line are sorted, most of them to the labels",
       causes.line === line &&
@@ -215,10 +214,9 @@ export function siteSlots(
     "first-hits": percent(goal.bound.first.hits, learned.asked),
     "first-wrong": percent(goal.bound.first.wrong, learned.asked),
     "first-rival": percent(bestSingle, learned.asked),
-    "single-hits": percent(goal.single.hits, 1),
+    "stricter-held": count(goal.stricter.held),
+    "stricter-hits": percent(goal.stricter.hits, 1),
     "bound-hits": percent(goal.bound.hits, 1),
-    "bound-wrong": percent(goal.bound.wrong, 1),
-    "bound-rival": percent(goal.bound.rival, 1),
     compared: percent(goal.bound.compared, 1),
     lessons: count(Math.round((goal.bound.compared * learned.asked) / goal.bound.kept)),
     arrivals: count(replay.arrivals),

@@ -71,24 +71,25 @@ One threshold treats every stored question alike. [vCache](https://arxiv.org/abs
 
 The needs are halved in 100 ways. The questions of the second half arrive one at a time at an empty cache. The single threshold is the one the first half chose. The learned ones get no first half. A target here is a share of **all questions asked**, as in the paper, so it cannot be compared with the targets in the section above.
 
-| Wrong answers allowed | Single threshold: kept to it, answered | Learned: kept to it, answered | Learned: wrong | Best single threshold with no more wrong, picked afterwards | Learned: answers compared |
+| Wrong answers allowed | Single threshold | Stricter single threshold | Learned thresholds | Learned: wrong | Learned: answers compared |
 | --- | --- | --- | --- | --- | --- |
-| 1% | 56 of 100, 48.7% | 100 of 100, 12.0% | 0.3% | 24.1% | 86.8% |
-| 2% | 54 of 100, 63.4% | 100 of 100, 22.0% | 0.6% | 37.7% | 76.9% |
-| 5% | 52 of 100, 79.8% | 100 of 100, 43.0% | 1.7% | 58.5% | 55.9% |
-| 10% | 58 of 100, 89.2% | 100 of 100, 61.7% | 3.6% | 74.5% | 36.9% |
+| 1% | 56, 48.7% | 91, 36.1% | 100, 12.0% | 0.3% | 86.8% |
+| 2% | 54, 63.4% | 98, 48.7% | 100, 22.0% | 0.6% | 76.9% |
+| 5% | 52, 79.8% | 98, 67.6% | 100, 43.0% | 1.7% | 55.9% |
+| 10% | 58, 89.2% | 100, 79.8% | 100, 61.7% | 3.6% | 36.9% |
 
-Shares are of all questions, in the middle one of the 100 halvings. Source: `results/learned.json`, written by `npm run learn` and measured again in CI.
+The first figure is in how many of the 100 halvings wrong answers stayed within the target. The second is the share of all questions answered from the cache. Each share is the middle one of its own 100. The stricter threshold is chosen for half of the target. Source: `results/learned.json`, written by `npm run learn` and measured again in CI.
 
-**The learned thresholds kept to every target in all 100 halvings, where a single one did in 52 to 58. At the same number of wrong answers they answer less: 43.0% against 58.5% at a target of 5%.** The paper reports more hits than a single threshold on its own benchmarks. That did not happen here.
+**The learned thresholds kept to every target in all 100 halvings, where a single one did in 52 to 58. But a single threshold chosen for half of the target kept to it in 91 to 100, and answered far more: 67.6% of the questions against 43.0% at 5%.** The paper reports more hits than a single threshold on its own benchmarks. That did not happen here.
 
-- **The comparison favours the single threshold in one way.** The one with the same number of wrong answers is picked with the results in hand, which nobody can do in advance.
+- **What learning has in its favour.** It needs no labelled questions to start from. Both single thresholds were chosen on half of a labelled dataset.
+- **With no more wrong answers, one threshold still does better.** The best single one, picked afterwards, answered 58.5% at 5%.
 - **Each question comes once.** At 5%, a stored question learned from about five comparisons on average. Heavier traffic may suit learning better. That was not measured.
 - **Comparing is not free.** At 5% the model's answer to 55.9% of the questions had to be compared with a stored one. Here that is two labels. For real answers the paper asks a second model.
 - **The paper's caution earns its keep.** Its bound is a cautious figure for the chance that a stored answer is right. Using the average chance instead answers more (72.5% at 5%), and kept to the target in 0, 0, 31 and 97 of the 100 halvings at the four targets.
-- **Overlapping labels do not explain it.** Counting the 24 pairs of labels found in the sorted list as one need each, which is too generous, gives 46.0% against 67.4% at 5%.
-- **Two places where the paper left a choice.** It fits two numbers for each stored question, and that fit has no solution while every comparison agrees, so this keeps the weight of every pair of values on a grid. Its equation 5 stores every answer and its Algorithm 1 only those that disagree, and this follows the algorithm. A nearest question under 0.50 counts as none.
-- The halvings, the targets, the grid, the rules and the sorted list were committed and pushed before the first run, in [#13](https://github.com/kamalesansam/semantic-cache/pull/13). Nothing was changed after it.
+- **Overlapping labels do not explain it.** Counting the 24 pairs of labels found in the sorted list as one need each, which is too generous, gives 46.0% against 75.3% for the stricter single threshold at 5%.
+- **Where this differs from the paper.** The paper fits two numbers for each stored question, and that fit has no solution while every comparison agrees, so this keeps the weight of every pair of values on a grid. Its cautious bound (equation 11) takes one pair from the edge of a band, and this looks at the chance itself over every pair. Its equation 5 stores every answer and its Algorithm 1 only those that disagree, and this follows the algorithm. A nearest question under 0.50 counts as none, and the same words are answered without the learned check.
+- The halvings, the targets, the grid, the rules and the sorted list were committed and pushed before the first run, in [#13](https://github.com/kamalesansam/semantic-cache/pull/13). The stricter threshold was added after those results had been seen, because the review found it missing. It changed no other figure.
 
 Not run yet: PAWS-Wiki, where word order alone changes the meaning ([#14](https://github.com/kamalesansam/semantic-cache/issues/14)).
 

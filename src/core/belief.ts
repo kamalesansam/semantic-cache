@@ -40,8 +40,10 @@ export class Belief {
   }
 
   /**
-   * The paper's cautious figure for the chance that the answer is right: the best product of a
-   * chance and how sure it is that the real one is no lower (its equation 11). Never above `mean`.
+   * A cautious figure for the chance that the answer is right, in the manner of the paper's equation
+   * 11: the best product of a chance and how sure it is that the real one is no lower. The paper
+   * takes one pair of values from the edge of a band, and its experiments move only the middle. This
+   * looks at the chance itself over every pair, rounded down. Never above `mean`.
    */
   bound(similarity: number): number {
     const { weights, above } = this;

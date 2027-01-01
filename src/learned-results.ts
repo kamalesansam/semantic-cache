@@ -40,6 +40,8 @@ export interface Reading {
     /** The line the first half chose. */
     line: number;
     single: Method;
+    /** A single line chosen for half of the target. Added after the other figures were seen. */
+    stricter: Method;
     /** A line learned for each stored question, decided by the paper's bound, and by the average. */
     bound: LearnedMethod;
     mean: LearnedMethod;

@@ -8,12 +8,16 @@
  * no first half. Each also meets every other single line, so that the learned one can be held
  * against the best line there was at the same number of wrong answers.
  *
+ * The stricter line, chosen for half of the target, was added after the first results were seen: the
+ * review showed that a single line can be cautious too.
+ *
  * As in the paper, a target is a share of all questions asked, not of the answers given.
  *
  * Writes results/learned.json, or with --check compares it with a fresh run.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { chooseLine, mostWithin, wrongOfAll } from "../src/core/choose.ts";
+import type { Tally } from "../src/core/outcomes.ts";
 import { compareLearned } from "../src/core/reproduce.ts";
 import type {
   Causes,
@@ -109,15 +113,18 @@ function reading(each: HalvingReading[]): Reading {
   };
   return {
     targets: TARGETS.map((target, i) => {
-      const chosen = each.map(({ tuning, report }) => {
-        const line = chooseLine(tuning, target, wrongOfAll);
-        if (!line) throw new Error(`no line keeps wrong answers within ${target}`);
-        return report.find((t) => t.threshold === line.threshold)!;
-      });
+      const chosenFor = (share: number): Tally[] =>
+        each.map(({ tuning, report }) => {
+          const line = chooseLine(tuning, share, wrongOfAll);
+          if (!line) throw new Error(`no line keeps wrong answers within ${share}`);
+          return report.find((t) => t.threshold === line.threshold)!;
+        });
+      const chosen = chosenFor(target);
       return {
         target,
         line: chosen[0]!.threshold,
         single: method(chosen, target),
+        stricter: method(chosenFor(target / 2), target),
         bound: learned(i, "bound"),
         mean: learned(i, "mean"),
       };
