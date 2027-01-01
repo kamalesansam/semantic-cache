@@ -5,14 +5,14 @@ import { mostWithin } from "../src/core/choose.ts";
 import { replayLearned } from "../src/core/learned-replay.ts";
 import { findPairs, listNeighbours } from "../src/core/replay.ts";
 
-test("gives what the steps of the paper give when they are written out plainly", () => {
+test("gives what the steps of the paper give when they are written out plainly", async () => {
   const question = fc.record({
     angle: fc.double({ min: 0, max: 1.6, noNaN: true }),
     need: fc.integer({ min: 0, max: 2 }),
     luck: fc.double({ min: 0, max: 1, noNaN: true }),
     repeat: fc.boolean(),
   });
-  fc.assert(
+  await fc.assert(
     fc.property(
       fc.array(question, { minLength: 1, maxLength: 80 }),
       fc.constantFrom(0.01, 0.1, 0.4),

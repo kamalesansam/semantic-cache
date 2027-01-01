@@ -9,6 +9,7 @@ import {
   likeness,
   lineHtml,
   lineTally,
+  learnedPlot,
   needText,
   overText,
   replayFigures,
@@ -17,12 +18,15 @@ import {
   underText,
   verdict,
 } from "../src/render.ts";
+import type { Causes, LearnedResults } from "../src/learned-results.ts";
 import type { ReplayResults } from "../src/replay-results.ts";
 import type { Results } from "../src/results.ts";
 import { fillSlots, siteSlots } from "../src/site.ts";
 
 const results = JSON.parse(readFileSync("results/results.json", "utf8")) as Results;
 const replay = JSON.parse(readFileSync("results/replay.json", "utf8")) as ReplayResults;
+const learned = JSON.parse(readFileSync("results/learned.json", "utf8")) as LearnedResults;
+const causes = JSON.parse(readFileSync("results/causes.json", "utf8")) as Causes;
 
 test("each verdict follows from the likeness, the labels and the line", () => {
   expect(verdict(0.9, true, 0.9)).toBe("right");
@@ -76,16 +80,19 @@ test("the committed tallies add up", () => {
 });
 
 test("the page fills every slot from the results and leaves none", () => {
-  const html = fillSlots(readFileSync("index.html", "utf8"), siteSlots(results, replay, 30));
+  const html = fillSlots(
+    readFileSync("index.html", "utf8"),
+    siteSlots(results, replay, learned, causes, 30),
+  );
   expect(html).not.toMatch(/\{\{|undefined|NaN/);
   expect(html).toContain(tableRows(results));
   expect(() => fillSlots("{{nothing}}", {})).toThrow("no value: nothing");
 });
 
 test("the build stops when the copy's claims are no longer true", () => {
-  expect(() => siteSlots({ ...results, exact: { hits: 2000, wrong: 0 } }, replay, 30)).toThrow(
-    "exact words hardly help",
-  );
+  expect(() =>
+    siteSlots({ ...results, exact: { hits: 2000, wrong: 0 } }, replay, learned, causes, 30),
+  ).toThrow("exact words hardly help");
 });
 
 test("a question on the line is not called over it, and one of a thing is not many", () => {
@@ -147,5 +154,24 @@ test("with no limit, size and age are the same run", () => {
 test("the build stops when a smaller cache answers more than a larger one", () => {
   const odd = structuredClone(replay);
   odd.sizes[0]!.hits[40] = 9999;
-  expect(() => siteSlots(results, odd, 30)).toThrow("more room never answers fewer");
+  expect(() => siteSlots(results, odd, learned, causes, 30)).toThrow(
+    "more room never answers fewer",
+  );
+});
+
+test("the build stops when a learned line misses its target once, or a wrong answer is not sorted", () => {
+  const odd = structuredClone(learned);
+  odd.strict.targets[2]!.bound.held--;
+  expect(() => siteSlots(results, replay, odd, causes, 30)).toThrow("held every target");
+  const short = { ...causes, pairs: causes.pairs.slice(1) };
+  expect(() => siteSlots(results, replay, learned, short, 30)).toThrow("are sorted");
+});
+
+test("the drawing holds a square for each target, and no line past its top", () => {
+  const html = learnedPlot(learned);
+  expect(html.match(/mark-name/g)).toHaveLength(learned.strict.targets.length);
+  for (const [, y] of html.matchAll(/(?:top:|[ML][\d.]+ )([-\d.]+)/g)) {
+    expect(Number(y)).toBeGreaterThanOrEqual(0);
+    expect(Number(y)).toBeLessThanOrEqual(100);
+  }
 });

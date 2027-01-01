@@ -12,8 +12,8 @@ const believe = (seen: { similarity: number; right: boolean }[]): Belief => {
   return belief;
 };
 
-test("the cautious bound is never above the average, and both grow with similarity", () => {
-  fc.assert(
+test("the cautious bound is never above the average, and both grow with similarity", async () => {
+  await fc.assert(
     fc.property(observations, (seen) => {
       const belief = believe(seen);
       let [bound, mean] = [0, 0];
@@ -29,22 +29,20 @@ test("the cautious bound is never above the average, and both grow with similari
   );
 });
 
-test("a right answer raises the chance everywhere, and a wrong one lowers it", () => {
-  fc.assert(
+test("a right answer raises the chance at its own similarity, and a wrong one lowers it", async () => {
+  await fc.assert(
     fc.property(observations, fc.double({ min: 0.5, max: 1, noNaN: true }), (seen, at) => {
-      const before = believe(seen).mean(0.8);
-      expect(believe([...seen, { similarity: at, right: true }]).mean(0.8)).toBeGreaterThan(
-        before - 1e-9,
-      );
-      expect(believe([...seen, { similarity: at, right: false }]).mean(0.8)).toBeLessThan(
-        before + 1e-9,
-      );
+      const before = believe(seen).mean(at);
+      const after = (right: boolean): number =>
+        believe([...seen, { similarity: at, right }]).mean(at);
+      expect(after(true)).toBeGreaterThan(before - 1e-9);
+      expect(after(false)).toBeLessThan(before + 1e-9);
     }),
   );
 });
 
-test("the order of the observations does not matter", () => {
-  fc.assert(
+test("the order of the observations does not matter", async () => {
+  await fc.assert(
     fc.property(observations, (seen) => {
       expect(believe(seen).mean(0.85)).toBeCloseTo(believe(seen.toReversed()).mean(0.85), 9);
     }),

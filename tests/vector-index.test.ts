@@ -39,8 +39,8 @@ test("an empty index has no nearest row, and a vector of another length is refus
   expect(() => new VectorIndex(4, new Float32Array(5))).toThrow("do not divide");
 });
 
-test("after removals it finds what a new index of the rows left would find", () => {
-  fc.assert(
+test("after removals it finds what a new index of the rows left would find", async () => {
+  await fc.assert(
     fc.property(
       fc.array(vector, { minLength: 2, maxLength: 30 }),
       fc.array(fc.nat(), { maxLength: 20 }),

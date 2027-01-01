@@ -18,6 +18,7 @@ People ask the same thing in different words, and an app that hands each wording
 - Keeps as many answers as you allow, for as long as you allow: the least recently used one makes room, and an answer past its time is never given.
 - Counts hits, wrong answers and right answers missed on 3,080 labelled questions, at every threshold from 0.50 to 1.00.
 - Replays 13,000 questions at a cache that starts empty, and counts what a smaller cache or a shorter life costs in hits.
+- Learns a threshold for each stored question in a replay, and holds it against the single one.
 - Runs in the browser: move the threshold and the whole page answers to it, or load the model and ask a question of your own.
 
 ## Results
@@ -37,7 +38,7 @@ Source: `results/results.json`, written by `npm run eval` on 2026-12-29 and meas
 ### How the test is built, and what it cannot say
 
 - **Half of the needs are kept out of the cache.** Both splits of BANKING77 cover the same 77 needs, so a cache holding all of them would have a right answer for every question. No real cache does. The cache holds the training questions of every second label in alphabetical order (39 of 77), which leaves 1,520 of the arriving questions asking for something it has never answered. At 0.90, 54 of the 70 wrong answers went to those. Half is a choice, and real traffic will have another share.
-- **Some labels overlap.** "How do I reset my PIN?" and "How can I reset my PIN?" carry different labels. So some of the wrong answers at high similarity are the labels' doing, and their number has not been counted yet ([#4](https://github.com/kamalesansam/semantic-cache/issues/4)).
+- **Most of the wrong answers at 0.90 are the labels' doing.** "How do I reset my PIN?" and "How can I reset my PIN?" carry different labels. All 70 wrong answers at 0.90 were read and sorted: in 60 both questions want the same answer, in 8 one detail differs, in 1 the money goes the other way, and 1 wants something else. So the table probably overstates how often the cache is wrong. The list is [`results/causes.json`](results/causes.json). An AI model (Claude) sorted it and no person has checked it. Nobody has read the answers that count as right, which may hide mistakes the other way.
 - **A label is broader than an answer.** Two questions with one label may still deserve slightly different replies. The eval cannot see that.
 - **The table above is not a tuned result.** It counts all 3,080 questions at round thresholds, and the demo starts at one of them, 0.90. The tuned result is in the next section.
 - **The browser's build reads a little lower.** The page embeds a question with 8-bit weights and compares it with stored vectors packed into one byte per value. At 0.90 that answers 961 questions, not 1,017, and 72 of the 3,080 land on the other side of the line. The page's figures are the full-precision ones.
@@ -60,9 +61,36 @@ One split can be lucky, so the needs were halved in 1,000 ways, the split above 
 | 5% | 512 | 4.6% or more | 11.3% or more |
 | 10% | 550 | 9.7% or more | 18.2% or more |
 
-**A single threshold chosen this way kept to its target in about half of the splits at 5% and 10%, and in about a third at 2%.** At 2% those were exactly the 358 splits where the rule gave up on meaning and picked 1.00, which answers nothing but the same words, and in 24 of them the second half got no cached answer at all. That is the baseline for [#4](https://github.com/kamalesansam/semantic-cache/issues/4), which learns a threshold for each stored question.
+**A single threshold chosen this way kept to its target in about half of the splits at 5% and 10%, and in about a third at 2%.** At 2% those were exactly the 358 splits where the rule gave up on meaning and picked 1.00, which answers nothing but the same words, and in 24 of them the second half got no cached answer at all. The next section learns a threshold for each stored question instead.
 
 The needs are split, not the questions, so no need is on both sides. The 39 needs in the cache and the 38 outside it are halved separately, and both halves meet the same cache. The seed (1), the three targets, the rule and the seeds of the 1,000 splits were fixed before any of these figures was seen.
+
+### A threshold for each stored question
+
+One threshold treats every stored question alike. [vCache](https://arxiv.org/abs/2502.03771) learns one for each: whenever the model is called, its answer is compared with the nearest stored one, and the cache learns at which similarity that stored answer holds. While it is unsure, it calls the model. This rebuilds the idea from the paper. None of its code is used, since the licence does not allow it.
+
+The needs are halved in 100 ways. The questions of the second half arrive one at a time at an empty cache. The single threshold is the one the first half chose. The learned ones get no first half. A target here is a share of **all questions asked**, as in the paper, so it cannot be compared with the targets in the section above.
+
+| Wrong answers allowed | Single threshold: kept to it, answered | Learned: kept to it, answered | Learned: wrong | Best single threshold with no more wrong, picked afterwards | Learned: answers compared |
+| --- | --- | --- | --- | --- | --- |
+| 1% | 56 of 100, 48.7% | 100 of 100, 12.0% | 0.3% | 24.1% | 86.8% |
+| 2% | 54 of 100, 63.4% | 100 of 100, 22.0% | 0.6% | 37.7% | 76.9% |
+| 5% | 52 of 100, 79.8% | 100 of 100, 43.0% | 1.7% | 58.5% | 55.9% |
+| 10% | 58 of 100, 89.2% | 100 of 100, 61.7% | 3.6% | 74.5% | 36.9% |
+
+Shares are of all questions, in the middle one of the 100 halvings. Source: `results/learned.json`, written by `npm run learn` and measured again in CI.
+
+**The learned thresholds kept to every target in all 100 halvings, where a single one did in 52 to 58. At the same number of wrong answers they answer less: 43.0% against 58.5% at a target of 5%.** The paper reports more hits than a single threshold on its own benchmarks. That did not happen here.
+
+- **The comparison favours the single threshold in one way.** The one with the same number of wrong answers is picked with the results in hand, which nobody can do in advance.
+- **Each question comes once.** At 5%, a stored question learned from about five comparisons on average. Heavier traffic may suit learning better. That was not measured.
+- **Comparing is not free.** At 5% the model's answer to 55.9% of the questions had to be compared with a stored one. Here that is two labels. For real answers the paper asks a second model.
+- **The paper's caution earns its keep.** Its bound is a cautious figure for the chance that a stored answer is right. Using the average chance instead answers more (72.5% at 5%), and kept to the target in 0, 0, 31 and 97 of the 100 halvings at the four targets.
+- **Overlapping labels do not explain it.** Counting the 24 pairs of labels found in the sorted list as one need each, which is too generous, gives 46.0% against 67.4% at 5%.
+- **Two places where the paper left a choice.** It fits two numbers for each stored question, and that fit has no solution while every comparison agrees, so this keeps the weight of every pair of values on a grid. Its equation 5 stores every answer and its Algorithm 1 only those that disagree, and this follows the algorithm. A nearest question under 0.50 counts as none.
+- The halvings, the targets, the grid, the rules and the sorted list were committed and pushed before the first run, in [#13](https://github.com/kamalesansam/semantic-cache/pull/13). Nothing was changed after it.
+
+Not run yet: PAWS-Wiki, where word order alone changes the meaning ([#14](https://github.com/kamalesansam/semantic-cache/issues/14)).
 
 ### What forgetting costs
 
@@ -125,7 +153,7 @@ Tools: TypeScript 7 in strict mode, which Node 26 runs directly with no build st
 
 ## Design
 
-The demo follows [`DESIGN.md`](DESIGN.md). It was built from a written spec, [`docs/specs/day-book-page.md`](docs/specs/day-book-page.md) for the page, [`docs/specs/choose-the-line.md`](docs/specs/choose-the-line.md) for the choice and [`docs/specs/forgetting.md`](docs/specs/forgetting.md) for the replay, and graded by a separate review beside each.
+The demo follows [`DESIGN.md`](DESIGN.md). It was built from a written spec, [`docs/specs/day-book-page.md`](docs/specs/day-book-page.md) for the page, [`docs/specs/choose-the-line.md`](docs/specs/choose-the-line.md) for the choice, [`docs/specs/learned-lines.md`](docs/specs/learned-lines.md) for the learned ones and [`docs/specs/forgetting.md`](docs/specs/forgetting.md) for the replay, and graded by a separate review beside each.
 
 ## Run it locally
 
@@ -138,10 +166,11 @@ npm run data    # downloads BANKING77 at a pinned commit and checks it
 npm run embed   # downloads the model (90 MB and 23 MB) and embeds every question
 npm run eval    # writes results/results.json and the files the page downloads
 npm run replay  # writes results/replay.json, in about 10 s on eight threads
+npm run learn   # writes results/learned.json, in about 35 s on eight threads
 npm run dev
 ```
 
-`npm run eval:check` and `npm run replay:check` compare a fresh run with the committed results and change nothing.
+`npm run eval:check`, `npm run replay:check` and `npm run learn:check` compare a fresh run with the committed results and change nothing.
 
 ## Data and licences
 
@@ -151,5 +180,5 @@ npm run dev
 
 ## What is next
 
-1. [Learn a threshold for each stored question, and study what the cache gets wrong](https://github.com/kamalesansam/semantic-cache/issues/4), after the vCache paper
-2. [Time and money saved per thousand calls](https://github.com/kamalesansam/semantic-cache/issues/5)
+1. [Time and money saved per thousand calls](https://github.com/kamalesansam/semantic-cache/issues/5)
+2. [PAWS-Wiki, where word order alone changes the meaning](https://github.com/kamalesansam/semantic-cache/issues/14)

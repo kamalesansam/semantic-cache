@@ -7,6 +7,9 @@ import {
   dayBookRows,
   escapeHtml,
   exactText,
+  learnedAxis,
+  learnedPlot,
+  learnedRows,
   longestBar,
   lineHtml,
   lineTally,
@@ -25,7 +28,8 @@ import {
   underText,
   type Lookup,
 } from "./render.ts";
-import { wrongShare } from "./core/choose.ts";
+import { mostWithin, wrongShare } from "./core/choose.ts";
+import type { Cause, Causes, LearnedResults } from "./learned-results.ts";
 import type { ReplayResults } from "./replay-results.ts";
 import type { Results } from "./results.ts";
 
@@ -45,6 +49,8 @@ export const exampleLookup = ({ example }: Results): Lookup => ({
 export function siteSlots(
   results: Results,
   replay: ReplayResults,
+  learned: LearnedResults,
+  causes: Causes,
   modelMegabytes: number,
 ): Record<string, string> {
   const {
@@ -78,6 +84,17 @@ export function siteSlots(
   const hitsOf = (limit: number | null): number => sizes[sizeOf(limit)]!.hits[atStart]!;
   const everyLine = (holds: (at: number) => boolean): boolean =>
     replay.lines.every((_, i) => holds(i));
+
+  const { halvings } = learned;
+  const goal = learned.strict.targets.find((t) => t.target === TOLD)!;
+  const caused = (...names: Cause[]): number =>
+    causes.pairs.filter((p) => names.includes(p.cause)).length;
+  const bestSingle = mostWithin(
+    learned.strict.lines.map((l) => ({ ...l, asked: learned.asked, missed: 0 })),
+    goal.bound.first.wrong,
+  );
+  const atEachTarget = (holds: (t: (typeof learned.strict.targets)[number]) => boolean): boolean =>
+    learned.strict.targets.every(holds);
 
   const claims: [string, boolean][] = [
     ["right and wrong matches overlap", lowestRight < highestWrong - 0.2],
@@ -115,6 +132,24 @@ export function siteSlots(
     ],
     ["the replay starts where the page does", start.line === line],
     ["the replay has thirteen blocks", replay.arrivals / replay.block === 13],
+    ["the learned lines held every target", atEachTarget((t) => t.bound.held === halvings)],
+    [
+      "one line held its targets about half of the time",
+      atEachTarget((t) => t.single.held > 0.4 * halvings && t.single.held < 0.6 * halvings),
+    ],
+    [
+      "the learned lines answer less than the best line afterwards, and that less than the chosen one",
+      atEachTarget((t) => t.bound.hits < t.bound.rival && t.bound.rival < t.single.hits) &&
+        goal.bound.first.hits < bestSingle,
+    ],
+    ["the learned lines are cautious", goal.bound.wrong < goal.target / 2],
+    [
+      "the wrong answers at the starting line are sorted, most of them to the labels",
+      causes.line === line &&
+        causes.pairs.length === at.wrong &&
+        caused("labels") > at.wrong / 2 &&
+        caused("direction", "need") > 1,
+    ],
     ["the target is no guarantee", told.held < 0.9 * draws && told.high > 2 * told.target],
   ];
   const broken = claims.filter(([, holds]) => !holds).map(([claim]) => claim);
@@ -168,6 +203,24 @@ export function siteSlots(
     "report-mark": curveMark(report, line),
     "pick-buttons": pickButtons(results),
     "pick-rows": pickRows(results),
+    "cause-labels": count(caused("labels")),
+    "cause-detail": count(caused("detail")),
+    "cause-other": count(caused("direction", "need")),
+    "learned-asked": count(learned.asked),
+    "learned-target": `${100 * goal.target}%`,
+    "learned-axis": learnedAxis(),
+    "learned-plot": learnedPlot(learned),
+    "learned-rows": learnedRows(learned),
+    halvings: count(halvings),
+    "first-hits": percent(goal.bound.first.hits, learned.asked),
+    "first-wrong": percent(goal.bound.first.wrong, learned.asked),
+    "first-rival": percent(bestSingle, learned.asked),
+    "single-hits": percent(goal.single.hits, 1),
+    "bound-hits": percent(goal.bound.hits, 1),
+    "bound-wrong": percent(goal.bound.wrong, 1),
+    "bound-rival": percent(goal.bound.rival, 1),
+    compared: percent(goal.bound.compared, 1),
+    lessons: count(Math.round((goal.bound.compared * learned.asked) / goal.bound.kept)),
     arrivals: count(replay.arrivals),
     strips: strips(replay, line),
     "replay-rows": replayRows(replay, line),

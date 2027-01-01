@@ -537,6 +537,16 @@ div.prose {
   border: 2px solid var(--fg);
 }
 
+/* The target a square stands for, over it and clear of the stroke. */
+.mark-name {
+  position: absolute;
+  bottom: calc(100% + var(--s1));
+  left: 50%;
+  font-size: var(--fs-small);
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
 .mark-report {
   width: var(--point-solid);
   height: var(--point-solid);

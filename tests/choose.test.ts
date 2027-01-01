@@ -24,8 +24,8 @@ test("a line that answers nothing is not a choice", () => {
   expect(wrongShare(at(1, 0, 0))).toBe(0);
 });
 
-test("a split puts every need on one side, halves both groups, and repeats for its seed", () => {
-  fc.assert(
+test("a split puts every need on one side, halves both groups, and repeats for its seed", async () => {
+  await fc.assert(
     fc.property(fc.integer({ min: 2, max: 120 }), fc.nat(), (needs, seed) => {
       const inStore = (need: number): boolean => need % 2 === 0;
       const { tuning, report } = splitNeeds(needs, inStore, seed);
@@ -47,13 +47,13 @@ test("another seed gives another split", () => {
   expect(new Set([1, 2, 3, 4].map((seed) => side(seed).join())).size).toBe(4);
 });
 
-test("tallies of parts add up to the tally of the whole", () => {
+test("tallies of parts add up to the tally of the whole", async () => {
   const match = fc.record<Match>({
     stored: fc.nat(),
     similarity: fc.integer({ min: 0, max: 100 }).map((n) => n / 100),
     same: fc.boolean(),
   });
-  fc.assert(
+  await fc.assert(
     fc.property(fc.array(fc.array(match), { maxLength: 6 }), (parts) => {
       const sum = addTallies(
         parts.map((part) => tally(part, 0.5)),

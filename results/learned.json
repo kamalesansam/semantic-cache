@@ -1,0 +1,962 @@
+{
+ "measuredOn": "2027-01-01",
+ "halvings": 100,
+ "seed": 1,
+ "asked": 6629,
+ "strict": {
+  "targets": [
+   {
+    "target": 0.01,
+    "line": 0.89,
+    "single": {
+     "held": 56,
+     "hits": 0.487078474629688,
+     "wrong": 0.009858103061986557,
+     "high": 0.019322189848182795,
+     "first": {
+      "hits": 2753,
+      "wrong": 44
+     }
+    },
+    "bound": {
+     "held": 100,
+     "hits": 0.11971830985915492,
+     "wrong": 0.003033980582524272,
+     "high": 0.004293819966262843,
+     "first": {
+      "hits": 832,
+      "wrong": 16
+     },
+     "rival": 0.2412403100775194,
+     "ahead": 2,
+     "compared": 0.8683929931454684,
+     "kept": 856
+    },
+    "mean": {
+     "held": 0,
+     "hits": 0.5092978518756012,
+     "wrong": 0.01819607843137255,
+     "high": 0.025436714679742567,
+     "first": {
+      "hits": 3396,
+      "wrong": 136
+     },
+     "rival": 0.6110505836575876,
+     "ahead": 3,
+     "compared": 0.4770759858929144,
+     "kept": 769
+    }
+   },
+   {
+    "target": 0.02,
+    "line": 0.85,
+    "single": {
+     "held": 54,
+     "hits": 0.6338639652677279,
+     "wrong": 0.0192102454642476,
+     "high": 0.03649412123988395,
+     "first": {
+      "hits": 3693,
+      "wrong": 84
+     }
+    },
+    "bound": {
+     "held": 100,
+     "hits": 0.2197471402769416,
+     "wrong": 0.006031549644293226,
+     "high": 0.00796812749003984,
+     "first": {
+      "hits": 1480,
+      "wrong": 30
+     },
+     "rival": 0.37702550938552865,
+     "ahead": 0,
+     "compared": 0.7685228513492435,
+     "kept": 831
+    },
+    "mean": {
+     "held": 0,
+     "hits": 0.6072033246113591,
+     "wrong": 0.030619865571321882,
+     "high": 0.04167943610174686,
+     "first": {
+      "hits": 3989,
+      "wrong": 211
+     },
+     "rival": 0.7093588336729895,
+     "ahead": 0,
+     "compared": 0.3791390728476821,
+     "kept": 710
+    }
+   },
+   {
+    "target": 0.05,
+    "line": 0.75,
+    "single": {
+     "held": 52,
+     "hits": 0.7983104540654699,
+     "wrong": 0.049204052098408106,
+     "high": 0.07699530516431925,
+     "first": {
+      "hits": 5292,
+      "wrong": 326
+     }
+    },
+    "bound": {
+     "held": 100,
+     "hits": 0.4298178478493801,
+     "wrong": 0.01662305679544405,
+     "high": 0.02015267175572519,
+     "first": {
+      "hits": 2875,
+      "wrong": 98
+     },
+     "rival": 0.5849510669019734,
+     "ahead": 0,
+     "compared": 0.5585735963581183,
+     "kept": 774
+    },
+    "mean": {
+     "held": 31,
+     "hits": 0.7251969770059495,
+     "wrong": 0.053730426773104085,
+     "high": 0.07346747777257838,
+     "first": {
+      "hits": 4798,
+      "wrong": 397
+     },
+     "rival": 0.8097254901960784,
+     "ahead": 0,
+     "compared": 0.2617151607963247,
+     "kept": 605
+    }
+   },
+   {
+    "target": 0.1,
+    "line": 0.68,
+    "single": {
+     "held": 58,
+     "hits": 0.8919582565991406,
+     "wrong": 0.09536281004467724,
+     "high": 0.1625978090766823,
+     "first": {
+      "hits": 5857,
+      "wrong": 622
+     }
+    },
+    "bound": {
+     "held": 100,
+     "hits": 0.6174648738480133,
+     "wrong": 0.03647282847517211,
+     "high": 0.04771589486858573,
+     "first": {
+      "hits": 4068,
+      "wrong": 252
+     },
+     "rival": 0.7451283637488401,
+     "ahead": 0,
+     "compared": 0.3691943127962085,
+     "kept": 703
+    },
+    "mean": {
+     "held": 97,
+     "hits": 0.8022190062711047,
+     "wrong": 0.0791974656810982,
+     "high": 0.09694656488549619,
+     "first": {
+      "hits": 5260,
+      "wrong": 525
+     },
+     "rival": 0.8648890213019514,
+     "ahead": 0,
+     "compared": 0.18384313725490195,
+     "kept": 551
+    }
+   }
+  ],
+  "lines": [
+   {
+    "threshold": 0.5,
+    "hits": 6457,
+    "wrong": 1913
+   },
+   {
+    "threshold": 0.51,
+    "hits": 6446,
+    "wrong": 1734
+   },
+   {
+    "threshold": 0.52,
+    "hits": 6426,
+    "wrong": 1741
+   },
+   {
+    "threshold": 0.53,
+    "hits": 6408,
+    "wrong": 1620
+   },
+   {
+    "threshold": 0.54,
+    "hits": 6391,
+    "wrong": 1508
+   },
+   {
+    "threshold": 0.55,
+    "hits": 6367,
+    "wrong": 1539
+   },
+   {
+    "threshold": 0.56,
+    "hits": 6341,
+    "wrong": 1327
+   },
+   {
+    "threshold": 0.57,
+    "hits": 6321,
+    "wrong": 1274
+   },
+   {
+    "threshold": 0.58,
+    "hits": 6289,
+    "wrong": 1243
+   },
+   {
+    "threshold": 0.59,
+    "hits": 6261,
+    "wrong": 1224
+   },
+   {
+    "threshold": 0.6,
+    "hits": 6242,
+    "wrong": 1130
+   },
+   {
+    "threshold": 0.61,
+    "hits": 6201,
+    "wrong": 1090
+   },
+   {
+    "threshold": 0.62,
+    "hits": 6165,
+    "wrong": 985
+   },
+   {
+    "threshold": 0.63,
+    "hits": 6120,
+    "wrong": 893
+   },
+   {
+    "threshold": 0.64,
+    "hits": 6068,
+    "wrong": 873
+   },
+   {
+    "threshold": 0.65,
+    "hits": 6016,
+    "wrong": 795
+   },
+   {
+    "threshold": 0.66,
+    "hits": 5967,
+    "wrong": 714
+   },
+   {
+    "threshold": 0.67,
+    "hits": 5916,
+    "wrong": 654
+   },
+   {
+    "threshold": 0.68,
+    "hits": 5857,
+    "wrong": 622
+   },
+   {
+    "threshold": 0.69,
+    "hits": 5795,
+    "wrong": 554
+   },
+   {
+    "threshold": 0.7,
+    "hits": 5727,
+    "wrong": 504
+   },
+   {
+    "threshold": 0.71,
+    "hits": 5655,
+    "wrong": 492
+   },
+   {
+    "threshold": 0.72,
+    "hits": 5580,
+    "wrong": 454
+   },
+   {
+    "threshold": 0.73,
+    "hits": 5490,
+    "wrong": 387
+   },
+   {
+    "threshold": 0.74,
+    "hits": 5393,
+    "wrong": 339
+   },
+   {
+    "threshold": 0.75,
+    "hits": 5292,
+    "wrong": 326
+   },
+   {
+    "threshold": 0.76,
+    "hits": 5170,
+    "wrong": 312
+   },
+   {
+    "threshold": 0.77,
+    "hits": 5022,
+    "wrong": 274
+   },
+   {
+    "threshold": 0.78,
+    "hits": 4899,
+    "wrong": 248
+   },
+   {
+    "threshold": 0.79,
+    "hits": 4755,
+    "wrong": 217
+   },
+   {
+    "threshold": 0.8,
+    "hits": 4579,
+    "wrong": 200
+   },
+   {
+    "threshold": 0.81,
+    "hits": 4443,
+    "wrong": 164
+   },
+   {
+    "threshold": 0.82,
+    "hits": 4277,
+    "wrong": 141
+   },
+   {
+    "threshold": 0.83,
+    "hits": 4106,
+    "wrong": 119
+   },
+   {
+    "threshold": 0.84,
+    "hits": 3916,
+    "wrong": 92
+   },
+   {
+    "threshold": 0.85,
+    "hits": 3693,
+    "wrong": 84
+   },
+   {
+    "threshold": 0.86,
+    "hits": 3478,
+    "wrong": 69
+   },
+   {
+    "threshold": 0.87,
+    "hits": 3238,
+    "wrong": 63
+   },
+   {
+    "threshold": 0.88,
+    "hits": 2988,
+    "wrong": 57
+   },
+   {
+    "threshold": 0.89,
+    "hits": 2753,
+    "wrong": 44
+   },
+   {
+    "threshold": 0.9,
+    "hits": 2494,
+    "wrong": 35
+   },
+   {
+    "threshold": 0.91,
+    "hits": 2238,
+    "wrong": 26
+   },
+   {
+    "threshold": 0.92,
+    "hits": 1970,
+    "wrong": 23
+   },
+   {
+    "threshold": 0.93,
+    "hits": 1698,
+    "wrong": 19
+   },
+   {
+    "threshold": 0.94,
+    "hits": 1422,
+    "wrong": 14
+   },
+   {
+    "threshold": 0.95,
+    "hits": 1119,
+    "wrong": 9
+   },
+   {
+    "threshold": 0.96,
+    "hits": 843,
+    "wrong": 6
+   },
+   {
+    "threshold": 0.97,
+    "hits": 563,
+    "wrong": 6
+   },
+   {
+    "threshold": 0.98,
+    "hits": 314,
+    "wrong": 1
+   },
+   {
+    "threshold": 0.99,
+    "hits": 119,
+    "wrong": 0
+   },
+   {
+    "threshold": 1,
+    "hits": 7,
+    "wrong": 0
+   }
+  ]
+ },
+ "loose": {
+  "targets": [
+   {
+    "target": 0.01,
+    "line": 0.87,
+    "single": {
+     "held": 57,
+     "hits": 0.6002245028864657,
+     "wrong": 0.008977236293683874,
+     "high": 0.01714830104795173,
+     "first": {
+      "hits": 3238,
+      "wrong": 18
+     }
+    },
+    "bound": {
+     "held": 100,
+     "hits": 0.13516838382285098,
+     "wrong": 0.0026604068857589984,
+     "high": 0.003663003663003663,
+     "first": {
+      "hits": 944,
+      "wrong": 12
+     },
+     "rival": 0.3935330055133363,
+     "ahead": 0,
+     "compared": 0.8522220513609103,
+     "kept": 684
+    },
+    "mean": {
+     "held": 0,
+     "hits": 0.5441427463149728,
+     "wrong": 0.0167170832669957,
+     "high": 0.023209650328294397,
+     "first": {
+      "hits": 3674,
+      "wrong": 117
+     },
+     "rival": 0.6922830097866196,
+     "ahead": 0,
+     "compared": 0.44272300469483566,
+     "kept": 636
+    }
+   },
+   {
+    "target": 0.02,
+    "line": 0.8,
+    "single": {
+     "held": 59,
+     "hits": 0.7194916551829735,
+     "wrong": 0.017329413585022435,
+     "high": 0.03270735524256651,
+     "first": {
+      "hits": 4579,
+      "wrong": 108
+     }
+    },
+    "bound": {
+     "held": 100,
+     "hits": 0.2418020226785167,
+     "wrong": 0.00540368722186904,
+     "high": 0.006926546391752577,
+     "first": {
+      "hits": 1627,
+      "wrong": 23
+     },
+     "rival": 0.499031440917896,
+     "ahead": 0,
+     "compared": 0.7468587189702728,
+     "kept": 675
+    },
+    "mean": {
+     "held": 4,
+     "hits": 0.6410708560436037,
+     "wrong": 0.027446675031367627,
+     "high": 0.03813622199139338,
+     "first": {
+      "hits": 4208,
+      "wrong": 182
+     },
+     "rival": 0.7647695638725642,
+     "ahead": 0,
+     "compared": 0.3448220583520359,
+     "kept": 590
+    }
+   },
+   {
+    "target": 0.05,
+    "line": 0.74,
+    "single": {
+     "held": 58,
+     "hits": 0.8470553330366415,
+     "wrong": 0.046928593701278457,
+     "high": 0.07355242566510173,
+     "first": {
+      "hits": 5393,
+      "wrong": 207
+     }
+    },
+    "bound": {
+     "held": 100,
+     "hits": 0.4599447513812155,
+     "wrong": 0.01486697965571205,
+     "high": 0.01782178217821782,
+     "first": {
+      "hits": 3113,
+      "wrong": 76
+     },
+     "rival": 0.6735436893203883,
+     "ahead": 0,
+     "compared": 0.5259887861797242,
+     "kept": 631
+    },
+    "mean": {
+     "held": 57,
+     "hits": 0.7558103015075377,
+     "wrong": 0.04792230536538768,
+     "high": 0.06535641865543597,
+     "first": {
+      "hits": 4999,
+      "wrong": 379
+     },
+     "rival": 0.8500903070439494,
+     "ahead": 0,
+     "compared": 0.22980392156862745,
+     "kept": 505
+    }
+   },
+   {
+    "target": 0.1,
+    "line": 0.66,
+    "single": {
+     "held": 62,
+     "hits": 0.9180225281602002,
+     "wrong": 0.09414718343009572,
+     "high": 0.1387786259541985,
+     "first": {
+      "hits": 5967,
+      "wrong": 484
+     }
+    },
+    "bound": {
+     "held": 100,
+     "hits": 0.6452854393842207,
+     "wrong": 0.032471626733921816,
+     "high": 0.041185897435897435,
+     "first": {
+      "hits": 4316,
+      "wrong": 204
+     },
+     "rival": 0.7983104540654699,
+     "ahead": 0,
+     "compared": 0.34103304459416106,
+     "kept": 580
+    },
+    "mean": {
+     "held": 99,
+     "hits": 0.8256978155339806,
+     "wrong": 0.07096383719170828,
+     "high": 0.0942878903274943,
+     "first": {
+      "hits": 5494,
+      "wrong": 532
+     },
+     "rival": 0.8874007163993147,
+     "ahead": 0,
+     "compared": 0.15888854774332206,
+     "kept": 426
+    }
+   }
+  ],
+  "lines": [
+   {
+    "threshold": 0.5,
+    "hits": 6457,
+    "wrong": 1650
+   },
+   {
+    "threshold": 0.51,
+    "hits": 6446,
+    "wrong": 1484
+   },
+   {
+    "threshold": 0.52,
+    "hits": 6426,
+    "wrong": 1491
+   },
+   {
+    "threshold": 0.53,
+    "hits": 6408,
+    "wrong": 1384
+   },
+   {
+    "threshold": 0.54,
+    "hits": 6391,
+    "wrong": 1294
+   },
+   {
+    "threshold": 0.55,
+    "hits": 6367,
+    "wrong": 1304
+   },
+   {
+    "threshold": 0.56,
+    "hits": 6341,
+    "wrong": 1127
+   },
+   {
+    "threshold": 0.57,
+    "hits": 6321,
+    "wrong": 1062
+   },
+   {
+    "threshold": 0.58,
+    "hits": 6289,
+    "wrong": 1027
+   },
+   {
+    "threshold": 0.59,
+    "hits": 6261,
+    "wrong": 957
+   },
+   {
+    "threshold": 0.6,
+    "hits": 6242,
+    "wrong": 889
+   },
+   {
+    "threshold": 0.61,
+    "hits": 6201,
+    "wrong": 820
+   },
+   {
+    "threshold": 0.62,
+    "hits": 6165,
+    "wrong": 752
+   },
+   {
+    "threshold": 0.63,
+    "hits": 6120,
+    "wrong": 661
+   },
+   {
+    "threshold": 0.64,
+    "hits": 6068,
+    "wrong": 625
+   },
+   {
+    "threshold": 0.65,
+    "hits": 6016,
+    "wrong": 551
+   },
+   {
+    "threshold": 0.66,
+    "hits": 5967,
+    "wrong": 484
+   },
+   {
+    "threshold": 0.67,
+    "hits": 5916,
+    "wrong": 445
+   },
+   {
+    "threshold": 0.68,
+    "hits": 5857,
+    "wrong": 426
+   },
+   {
+    "threshold": 0.69,
+    "hits": 5795,
+    "wrong": 365
+   },
+   {
+    "threshold": 0.7,
+    "hits": 5727,
+    "wrong": 336
+   },
+   {
+    "threshold": 0.71,
+    "hits": 5655,
+    "wrong": 318
+   },
+   {
+    "threshold": 0.72,
+    "hits": 5580,
+    "wrong": 271
+   },
+   {
+    "threshold": 0.73,
+    "hits": 5490,
+    "wrong": 232
+   },
+   {
+    "threshold": 0.74,
+    "hits": 5393,
+    "wrong": 207
+   },
+   {
+    "threshold": 0.75,
+    "hits": 5292,
+    "wrong": 197
+   },
+   {
+    "threshold": 0.76,
+    "hits": 5170,
+    "wrong": 188
+   },
+   {
+    "threshold": 0.77,
+    "hits": 5022,
+    "wrong": 160
+   },
+   {
+    "threshold": 0.78,
+    "hits": 4899,
+    "wrong": 143
+   },
+   {
+    "threshold": 0.79,
+    "hits": 4755,
+    "wrong": 123
+   },
+   {
+    "threshold": 0.8,
+    "hits": 4579,
+    "wrong": 108
+   },
+   {
+    "threshold": 0.81,
+    "hits": 4443,
+    "wrong": 86
+   },
+   {
+    "threshold": 0.82,
+    "hits": 4277,
+    "wrong": 71
+   },
+   {
+    "threshold": 0.83,
+    "hits": 4106,
+    "wrong": 59
+   },
+   {
+    "threshold": 0.84,
+    "hits": 3916,
+    "wrong": 45
+   },
+   {
+    "threshold": 0.85,
+    "hits": 3693,
+    "wrong": 35
+   },
+   {
+    "threshold": 0.86,
+    "hits": 3478,
+    "wrong": 27
+   },
+   {
+    "threshold": 0.87,
+    "hits": 3238,
+    "wrong": 18
+   },
+   {
+    "threshold": 0.88,
+    "hits": 2988,
+    "wrong": 15
+   },
+   {
+    "threshold": 0.89,
+    "hits": 2753,
+    "wrong": 10
+   },
+   {
+    "threshold": 0.9,
+    "hits": 2494,
+    "wrong": 7
+   },
+   {
+    "threshold": 0.91,
+    "hits": 2238,
+    "wrong": 6
+   },
+   {
+    "threshold": 0.92,
+    "hits": 1970,
+    "wrong": 6
+   },
+   {
+    "threshold": 0.93,
+    "hits": 1698,
+    "wrong": 5
+   },
+   {
+    "threshold": 0.94,
+    "hits": 1422,
+    "wrong": 3
+   },
+   {
+    "threshold": 0.95,
+    "hits": 1119,
+    "wrong": 3
+   },
+   {
+    "threshold": 0.96,
+    "hits": 843,
+    "wrong": 2
+   },
+   {
+    "threshold": 0.97,
+    "hits": 563,
+    "wrong": 2
+   },
+   {
+    "threshold": 0.98,
+    "hits": 314,
+    "wrong": 0
+   },
+   {
+    "threshold": 0.99,
+    "hits": 119,
+    "wrong": 0
+   },
+   {
+    "threshold": 1,
+    "hits": 7,
+    "wrong": 0
+   }
+  ]
+ },
+ "overlapping": [
+  [
+   "balance_not_updated_after_bank_transfer",
+   "pending_transfer"
+  ],
+  [
+   "balance_not_updated_after_bank_transfer",
+   "transfer_not_received_by_recipient"
+  ],
+  [
+   "balance_not_updated_after_bank_transfer",
+   "transfer_timing"
+  ],
+  [
+   "beneficiary_not_allowed",
+   "declined_transfer"
+  ],
+  [
+   "card_about_to_expire",
+   "order_physical_card"
+  ],
+  [
+   "card_arrival",
+   "card_delivery_estimate"
+  ],
+  [
+   "card_payment_fee_charged",
+   "order_physical_card"
+  ],
+  [
+   "change_pin",
+   "pin_blocked"
+  ],
+  [
+   "declined_card_payment",
+   "declined_transfer"
+  ],
+  [
+   "disposable_card_limits",
+   "get_disposable_virtual_card"
+  ],
+  [
+   "exchange_via_app",
+   "fiat_currency_support"
+  ],
+  [
+   "failed_transfer",
+   "pending_transfer"
+  ],
+  [
+   "failed_transfer",
+   "transfer_not_received_by_recipient"
+  ],
+  [
+   "get_disposable_virtual_card",
+   "getting_virtual_card"
+  ],
+  [
+   "get_physical_card",
+   "pin_blocked"
+  ],
+  [
+   "lost_or_stolen_card",
+   "lost_or_stolen_phone"
+  ],
+  [
+   "pending_card_payment",
+   "pending_transfer"
+  ],
+  [
+   "pending_top_up",
+   "top_up_failed"
+  ],
+  [
+   "pending_transfer",
+   "transfer_not_received_by_recipient"
+  ],
+  [
+   "top_up_by_bank_transfer_charge",
+   "transfer_fee_charged"
+  ],
+  [
+   "topping_up_by_card",
+   "transfer_into_account"
+  ],
+  [
+   "transfer_not_received_by_recipient",
+   "transfer_timing"
+  ],
+  [
+   "unable_to_verify_identity",
+   "verify_my_identity"
+  ],
+  [
+   "verify_my_identity",
+   "why_verify_identity"
+  ]
+ ]
+}
