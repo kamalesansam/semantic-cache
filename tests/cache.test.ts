@@ -162,3 +162,25 @@ test("an answer goes when its time is up, also after the clock was set back", as
   expect((await cache.lookup("Where is my card?")).kind).toBe("miss");
   expect((await cache.lookup("How do I change my PIN?")).kind).toBe("exact");
 });
+
+test("at a threshold of 1, the same words asked many times at once make one model call", async () => {
+  // A vector of length 1 times itself can come out just under 1.
+  const almost = Float32Array.from([0.6, 0.8, 0]).map((v) => v * 0.9999);
+  let calls = 0;
+  const cache = new SemanticCache<string>({
+    embed: async () => {
+      // Every other caller waits longer, so some finish embedding after the answer was stored.
+      const turns = calls++ % 2 === 0 ? 1 : 20;
+      for (let i = 0; i < turns; i++) await Promise.resolve();
+      return almost;
+    },
+    dims: 3,
+    threshold: 1,
+  });
+  const model = vi.fn(async () => "On its way.");
+  const answers = await Promise.all(
+    Array.from({ length: 50 }, () => cache.ask("Where is my card?", model)),
+  );
+  expect(model).toHaveBeenCalledTimes(1);
+  expect(answers.filter(({ from }) => from === "model")).toHaveLength(1);
+});
