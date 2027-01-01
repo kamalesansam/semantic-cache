@@ -216,6 +216,8 @@ export function siteSlots(
     "first-rival": percent(bestSingle, learned.asked),
     "stricter-held": count(goal.stricter.held),
     "stricter-hits": percent(goal.stricter.hits, 1),
+    "stricter-wrong": percent(goal.stricter.wrong, 1),
+    "bound-wrong": percent(goal.bound.wrong, 1),
     "bound-hits": percent(goal.bound.hits, 1),
     compared: percent(goal.bound.compared, 1),
     lessons: count(Math.round((goal.bound.compared * learned.asked) / goal.bound.kept)),

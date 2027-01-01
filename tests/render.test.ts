@@ -163,6 +163,9 @@ test("the build stops when a learned line misses its target once, or a wrong ans
   const odd = structuredClone(learned);
   odd.strict.targets[2]!.bound.held--;
   expect(() => siteSlots(results, replay, odd, causes, 30)).toThrow("held every target");
+  const weak = structuredClone(learned);
+  weak.strict.targets[2]!.stricter.hits = weak.strict.targets[2]!.bound.hits;
+  expect(() => siteSlots(results, replay, weak, causes, 30)).toThrow("answers more");
   const short = { ...causes, pairs: causes.pairs.slice(1) };
   expect(() => siteSlots(results, replay, learned, short, 30)).toThrow("are sorted");
 });

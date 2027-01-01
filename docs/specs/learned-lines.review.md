@@ -65,3 +65,45 @@ Refined: yes. One thin stroke and four hollow squares in flat ink. It reads as a
 - "In the middle one of the 100 halvings" suggests one halving for the whole row. Each figure has its own middle. "Each figure is the middle one of the 100 halvings" is exact.
 - Take both pictures again after the fixes. They still show "moved from 1.00 down", "Large:" and "most stored ones had little to learn from".
 - "Read all 70 pairs" points to the main branch, so it works only after the merge.
+
+# Round 2, 2027-01-01
+
+Looked at live again, on the new build, at 360, 390, 768, 1024 x 600 and 1280 x 800. The stricter line was counted with my own Python code over all 100 halvings.
+
+## The three failures of round 1
+
+1. **F1. Fixed.** The stricter line, chosen on the first half for half of the target, is in the script, the results, the page and the README. "Nobody can pick that line in advance" is gone. My count equals the file at all four targets: 91, 98, 98 and 100 halvings kept, with 36.1%, 48.7%, 67.6% and 79.8% answered. It answered more than the learned lines in every halving at every target. The page and the README say that it was added after the other results had been seen, and both say what the learned lines have in their favour. "It changed no other figure" is true: the two versions of results/learned.json differ only by the new entries.
+2. **F2. Fixed.** The spec, the comment on `bound` and the README now say that equation 11 is not used as it stands, and how the code differs. The README and the spec also name the rule for the same words.
+3. **F3. Fixed.** At 360 px every cell has two lines, the count and the share, and no text leaves its column. The key's second line starts under its own text. The key of the section before it also holds at all five sizes.
+
+## Checklist lines that failed before or could have changed
+
+- **A1. PASS.** Rule 44 is met. Nothing new is broken.
+- **A2. PASS.** The new styles use a step of the spacing scale and no colour.
+- **A4. PASS.** Every changed sentence and figure on the page and in the README agrees with the results file.
+- **B1. PASS.** Both pictures were taken again and match the live page.
+- **B2. PASS.** No sideways scroll at any of the five sizes, and no text outside its cell.
+- **C1. PASS.** The first script is 15.4 KB gzipped, as before.
+- **C4.** Measured elsewhere.
+- **E1. PASS.** F3 is closed.
+- **E2. PASS.** The table reads well at 360 and 390 px. Its caption says what both figures in a cell are.
+- **E3. PASS.** The table keeps its headers and caption, and the key's marks stay hidden from screen readers.
+- **F1. PASS** for criteria 1 to 6. Criterion 7 is measured elsewhere.
+- **F2. PASS.** No unfinished text or commented-out code.
+- **G.** Measured elsewhere.
+
+Criterion 2: the page now says plainly that one careful line does more here. Criterion 4: nothing overlaps at the five sizes. Criterion 5, as reworded in the spec: by the code, the build stops if the stricter line does not answer more than the learned lines at every target, or keeps to one in fewer than 90 of 100.
+
+`npm run learn:check` reproduced the file with a largest difference of 0. All 66 tests, the type check and the linter pass.
+
+Told apart: yes, as in round 1. Refined: yes. The table is calmer with plain counts.
+
+## Verdict: PASS
+
+## Notes
+
+- The stricter line gives more wrong answers than the learned lines, within the same limit: 2.4% against 1.7% at 5%, in the middle case. Neither the page nor the README gives the 2.4%. One clause would be fair to the learned lines.
+- The README's "The paper's caution earns its keep. Its bound is" should now be "Caution earns its keep. The bound used here is", since the next bullets say that the bound is not the paper's own.
+- The spec says that the same words get their answer "without the learned check, in both caches". The single line has no learned check. "In both caches, at once" would do.
+- No test covers the new claim about the stricter line. The build's own check does.
+- The 75.3% for overlapping labels agrees with the results file and was reproduced by the project's script. I did not count it with my own code.

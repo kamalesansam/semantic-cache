@@ -26,7 +26,7 @@ Numbers written as {name} are filled by the build from `results/learned.json`, `
 - Caption: Lower is safer, and further right answers more. Aimed at {learned-target}, the learned lines answered {first-hits} with {first-wrong} wrong. The best single line with no more wrong answers gave {first-rival}.
 - Table caption: The questions halved in {halvings} different ways. First: in how many of them wrong answers stayed within the target. Under it: the share answered from the cache, in the middle case. The stricter line was chosen for half of the target.
 - Table headers: Wrong allowed, One line, Stricter line, Learned lines. Rows 1%, 2%, 5%, 10%.
-- The learned lines kept within every target, all {halvings} times. One line did so about half of the time. But there is a simpler way to be careful: choose the one line for half of the target. With {learned-target} allowed, that line kept within it {stricter-held} times and answered {stricter-hits}, where the learned lines answered {bound-hits}. So on these questions, one careful line does more. The stricter line was added after the other results had been seen.
+- The learned lines kept within every target, all {halvings} times. One line did so about half of the time. But there is a simpler way to be careful: choose the one line for half of the target. With {learned-target} allowed, that line kept within it {stricter-held} times and answered {stricter-hits} with {stricter-wrong} wrong. The learned lines answered {bound-hits} with {bound-wrong} wrong. So on these questions, one careful line does more. The stricter line was added after the other results had been seen.
 - The learned lines have one thing in their favour: they need no labelled questions to begin with. They pay for it in another way. At {learned-target}, the model's answer to {compared} of the questions had to be compared with a stored one. Here that is two labels. In real use it would often take another call to a model. And each question came only once, so a stored one learned from about {lessons} comparisons on average. Heavier traffic may suit this better, which nobody has measured here.
 
 In "Close is not the same":
@@ -70,4 +70,4 @@ PAWS-Wiki (its own issue). Learned lines in the `SemanticCache` class itself.
 - The paper stores every answer in its equation 5 and only the disagreeing ones in Algorithm 1. Algorithm 1 is followed.
 - The drawing stops at 10%, the highest target.
 - **Added after the first results were seen,** on the review's finding: the stricter line, chosen for half of the target. No figure that was there before changed.
-- A question in the very words of a stored one gets its answer without the learned check, in both caches.
+- A question in the very words of a stored one gets its answer at once in both caches. The learned one does not check first.
