@@ -26,12 +26,26 @@ import {
   tableRows,
   tallyAt,
   underText,
+  money,
+  worthBest,
+  worthRows,
+  worthText,
   type Lookup,
 } from "./render.ts";
 import { mostWithin, wrongShare } from "./core/choose.ts";
+import {
+  bestLine,
+  breakEvenMs,
+  CALL_SIZE,
+  mostForAWrong,
+  PRICE_TABLE,
+  START_COSTS,
+  START_MODEL,
+} from "./core/savings.ts";
 import type { Cause, Causes, LearnedResults } from "./learned-results.ts";
 import type { ReplayResults } from "./replay-results.ts";
 import type { Results } from "./results.ts";
+import type { TimeResults } from "./time-results.ts";
 
 /** The target the page tells its story with: one wrong answer in twenty. */
 const TOLD = 0.05;
@@ -51,6 +65,7 @@ export function siteSlots(
   replay: ReplayResults,
   learned: LearnedResults,
   causes: Causes,
+  time: TimeResults,
   modelMegabytes: number,
 ): Record<string, string> {
   const {
@@ -95,6 +110,11 @@ export function siteSlots(
   );
   const atEachTarget = (holds: (t: (typeof learned.strict.targets)[number]) => boolean): boolean =>
     learned.strict.targets.every(holds);
+
+  const lookupMs = time.lookup.mean.median;
+  const different = causes.pairs.filter((p) => p.cause !== "labels").length;
+  const dollarLine = bestLine(results.lines, { ...START_COSTS, wrong: 1 });
+  const ms = (value: number): string => value.toFixed(1);
 
   const claims: [string, boolean][] = [
     ["right and wrong matches overlap", lowestRight < highestWrong - 0.2],
@@ -148,6 +168,15 @@ export function siteSlots(
         causes.pairs.length === at.wrong &&
         caused("labels") > at.wrong / 2 &&
         caused("direction", "need") > 1,
+    ],
+    ["a lookup was timed on a rented machine", time.run !== null && time.threshold === line],
+    [
+      "at a dollar for a mistake, only the exact words pay",
+      dollarLine.threshold === 1 && dollarLine.hits === exact.hits,
+    ],
+    [
+      "the page starts with a second and five cents",
+      START_COSTS.seconds === 1 && START_COSTS.wrong === 0.05,
     ],
     ["the target is no guarantee", told.held < 0.9 * draws && told.high > 2 * told.target],
   ];
@@ -221,6 +250,29 @@ export function siteSlots(
     "bound-hits": percent(goal.bound.hits, 1),
     compared: percent(goal.bound.compared, 1),
     lessons: count(Math.round((goal.bound.compared * learned.asked) / goal.bound.kept)),
+    "lookup-p50": ms(time.lookup.p50.median),
+    "lookup-p99": ms(time.lookup.p99.median),
+    cores: String(time.machine.cores),
+    "break-even": String(Math.ceil(breakEvenMs(at, lookupMs))),
+    "start-calls": START_COSTS.calls.toFixed(2),
+    "start-seconds": String(START_COSTS.seconds),
+    "start-wrong": String(START_COSTS.wrong),
+    "start-model": START_MODEL,
+    "prompt-tokens": count(CALL_SIZE.prompt),
+    "answer-tokens": count(CALL_SIZE.answer),
+    "prices-read": new Date(PRICE_TABLE.readOn).toLocaleDateString("en-GB", {
+      dateStyle: "long",
+      timeZone: "UTC",
+    }),
+    "worth-text": worthText(results, line, START_COSTS, lookupMs),
+    "worth-best": worthBest(results, START_COSTS).text,
+    "worth-line": worthBest(results, START_COSTS).line!.toFixed(2),
+    "worth-rows": worthRows(results, START_COSTS, lookupMs),
+    "for-each-wrong": (at.hits / at.wrong).toFixed(1),
+    "most-for-a-wrong": money(mostForAWrong(at, START_COSTS.calls)!, 3),
+    "dollar-line": dollarLine.threshold.toFixed(2),
+    different: count(different),
+    "for-each-different": count(Math.floor(at.hits / different)),
     arrivals: count(replay.arrivals),
     strips: strips(replay, line),
     "replay-rows": replayRows(replay, line),
@@ -234,7 +286,7 @@ export function siteSlots(
 
 /** Replaces every {{name}} in the page. A slot with no value fails the build. */
 export function fillSlots(html: string, slots: Record<string, string>): string {
-  return html.replace(/\{\{([a-z-]+)\}\}/g, (_, name: string) => {
+  return html.replace(/\{\{([a-z0-9-]+)\}\}/g, (_, name: string) => {
     const value = slots[name];
     if (value === undefined) throw new Error(`the page has a slot with no value: ${name}`);
     return value;

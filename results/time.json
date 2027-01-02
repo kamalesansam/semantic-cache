@@ -1,0 +1,65 @@
+{
+  "measuredOn": "2027-01-02",
+  "machine": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 4,
+    "system": "Linux 7.0.0-1024-azure",
+    "node": "v26.15.1"
+  },
+  "run": "https://github.com/kamalesansam/semantic-cache/actions/runs/53254610808",
+  "stored": 5032,
+  "asked": 3080,
+  "rounds": 3,
+  "threshold": 0.9,
+  "lookup": {
+    "mean": {
+      "median": 6.999,
+      "low": 6.91,
+      "high": 7.011
+    },
+    "p50": {
+      "median": 6.631,
+      "low": 6.62,
+      "high": 6.644
+    },
+    "p99": {
+      "median": 12.153,
+      "low": 11.437,
+      "high": 13.437
+    }
+  },
+  "embed": {
+    "mean": {
+      "median": 2.937,
+      "low": 2.897,
+      "high": 2.951
+    },
+    "p50": {
+      "median": 2.611,
+      "low": 2.607,
+      "high": 2.623
+    },
+    "p99": {
+      "median": 7.882,
+      "low": 7.358,
+      "high": 7.98
+    }
+  },
+  "search": {
+    "mean": {
+      "median": 4.06,
+      "low": 4.025,
+      "high": 4.086
+    },
+    "p50": {
+      "median": 4.014,
+      "low": 4.012,
+      "high": 4.015
+    },
+    "p99": {
+      "median": 5.069,
+      "low": 4.157,
+      "high": 7.045
+    }
+  }
+}

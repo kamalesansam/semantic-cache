@@ -38,6 +38,13 @@ export interface Costs {
   wrong: number;
 }
 
+/**
+ * What the page starts with: the second model of the table, and a round second and a round five
+ * cents that nobody measured.
+ */
+export const START_MODEL: Model = "gpt-6.2-sol";
+export const START_COSTS: Costs = { calls: thousandCalls(START_MODEL), seconds: 1, wrong: 0.05 };
+
 /** What a cache saves for every thousand questions asked. */
 export interface Savings {
   /** Dollars not spent on calls. */

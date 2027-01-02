@@ -1,5 +1,6 @@
 import { tally, type Tally } from "./core/outcomes.ts";
 import { wrongShare } from "./core/choose.ts";
+import { bestLine, mostForAWrong, savings, type Costs } from "./core/savings.ts";
 import type { LearnedResults, Method } from "./learned-results.ts";
 import type { Kept, ReplayResults } from "./replay-results.ts";
 import type { Half, Pair, Results } from "./results.ts";
@@ -290,6 +291,86 @@ export function replayRows(replay: ReplayResults, line: number): string {
         `<tr><th scope="row">${limitName(limit)}</th>${cell("size", i)}${cell("age", i)}</tr>`,
     )
     .join("\n");
+}
+
+/** Dollars, with a true minus sign. Cents are left out from a thousand up, where they say nothing. */
+export function money(dollars: number, places = 2): string {
+  const size = Math.abs(dollars);
+  const text =
+    size >= 1000 ? count(Math.round(size)) : size.toFixed(size >= 1 ? Math.min(places, 2) : places);
+  return `${dollars < 0 && Number(text.replaceAll(",", "")) > 0 ? "\u2212" : ""}$${text}`;
+}
+
+/** A length of time, short enough for a cell of the table: seconds are left out from ten minutes up, and minutes from ten hours up. */
+export function duration(seconds: number): string {
+  const size = Math.abs(seconds);
+  if (size < 9.95) return `${size.toFixed(1)} s`;
+  const whole = Math.round(size);
+  if (whole < 60) return `${whole} s`;
+  if (whole < 600) return `${Math.floor(whole / 60)} min ${whole % 60} s`;
+  const minutes = Math.round(size / 60);
+  if (minutes < 60) return `${minutes} min`;
+  return minutes < 600
+    ? `${Math.floor(minutes / 60)} h ${minutes % 60} min`
+    : `${Math.round(size / 3600)} h`;
+}
+
+/** What a thousand questions save at the line, and what their wrong answers take back. */
+export function worthText(results: Results, line: number, costs: Costs, lookupMs: number): string {
+  const at = lineTally(results, line);
+  const saved = savings(at, costs, lookupMs);
+  const waiting = `${duration(saved.seconds)} of waiting`;
+  const lost =
+    at.wrong === 0
+      ? "None of the answers is wrong, which"
+      : `The ${((1000 * at.wrong) / at.asked).toFixed(1)} wrong answers among them cost ${money(saved.wrong)}, which`;
+  const left =
+    Math.abs(saved.net) < 0.005
+      ? "leaves nothing"
+      : saved.net > 0
+        ? `leaves ${money(saved.net)}`
+        : `leaves a loss of ${money(-saved.net)}`;
+  return `At your line, ${line.toFixed(2)}, every 1,000 questions save ${money(saved.calls)} of calls ${saved.seconds < 0 ? `and add ${waiting}` : `and ${waiting}`}. ${lost} ${left}.`;
+}
+
+/** The line that leaves the most money at these prices, or null when none leaves any. */
+export function worthBest(results: Results, costs: Costs): { line: number | null; text: string } {
+  const best = bestLine(results.lines, costs);
+  const { net } = savings(best, costs, 0);
+  if (net < 0.005) return { line: null, text: "At these prices, no line leaves a cent." };
+  const line = best.threshold;
+  return {
+    line,
+    text: `The line that leaves the most here is ${line.toFixed(2)}, with ${money(net)}.`,
+  };
+}
+
+/** Every cell of the table of savings, by its key, so the build and the page fill them alike. */
+export function worthFigures(
+  results: Results,
+  costs: Costs,
+  lookupMs: number,
+): Record<string, string> {
+  const figures: Record<string, string> = {};
+  for (const line of TABLE_LINES) {
+    const at = lineTally(results, line);
+    const saved = savings(at, costs, lookupMs);
+    figures[`calls-${line}`] = money(saved.calls);
+    figures[`time-${line}`] = `${saved.seconds < 0 ? "\u2212" : ""}${duration(saved.seconds)}`;
+    figures[`net-${line}`] = money(saved.net);
+    figures[`most-${line}`] = money(mostForAWrong(at, costs.calls) ?? 0, 3);
+  }
+  return figures;
+}
+
+export function worthRows(results: Results, costs: Costs, lookupMs: number): string {
+  const figures = worthFigures(results, costs, lookupMs);
+  const cell = (kind: string, line: number, tag = "b"): string =>
+    `<${tag} data-worth="${kind}-${line}">${figures[`${kind}-${line}`]}</${tag}>`;
+  return TABLE_LINES.map(
+    (line) =>
+      `<tr><th scope="row">${line.toFixed(2)}</th><td>${cell("calls", line)}${cell("time", line, "span")}</td><td>${cell("net", line)}</td><td>${cell("most", line)}</td></tr>`,
+  ).join("\n");
 }
 
 export interface Lookup {

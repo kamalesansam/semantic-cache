@@ -58,6 +58,8 @@ Questions in the day-book are 16 px at 600, stored ones 16 px at 400. Fallbacks 
 - **Asked.** One sentence above the steps with the question that was looked up, at 600, two lines at most.
 - **Steps.** An h3 and its result, three times, each in space held for its longest state.
 - **Input.** 48 px tall, 1 px ink border, 2 px when the entry is refused. Label above.
+- **Number field.** The input, for what a call and a mistake are worth: three in a row where they fit, one under the other on a phone. Each holds a line under it for its error. An entry that is refused changes nothing else. These fields say what the line is worth and never move it: the rail stays the one control for the line.
+- **Worth.** A sentence at the line, then the line that leaves the most and a text button that moves there, in space held for the longest state.
 - **Primary button, text button.** base.css.
 - **Table.** Hairlines under rows, figures right-aligned.
 - **404.** The headline, a sentence, one button, a picture of the page.

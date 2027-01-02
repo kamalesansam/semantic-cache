@@ -1,11 +1,14 @@
 import replay from "../results/replay.json" with { type: "json" };
 import results from "../results/results.json" with { type: "json" };
+import time from "../results/time.json" with { type: "json" };
 import type { Embed } from "./core/cache.ts";
 import { exactKey } from "./core/normalize.ts";
 import { keep } from "./core/outcomes.ts";
+import { START_COSTS, type Costs } from "./core/savings.ts";
 import type { VectorIndex } from "./core/vector-index.ts";
 import type { PageData } from "./page-data.ts";
 import {
+  count,
   curveMark,
   curveText,
   exactText,
@@ -21,6 +24,9 @@ import {
   stripPath,
   underText,
   verdict,
+  worthBest,
+  worthFigures,
+  worthText,
   VERDICTS,
   type Lookup,
 } from "./render.ts";
@@ -40,6 +46,23 @@ const status = byId("status");
 
 let line = results.startLine;
 let shown: Lookup | null = exampleLookup(results);
+const costs: Costs = { ...START_COSTS };
+
+/** What the cache is worth at the line, for the prices in the three fields. */
+function drawWorth(): void {
+  byId("worth-text").textContent = worthText(results, line, costs, time.lookup.mean.median);
+  const best = worthBest(results, costs);
+  byId("worth-best").textContent = best.text;
+  const button = byId<HTMLButtonElement>("worth-move");
+  button.disabled = best.line === null;
+  if (best.line !== null) {
+    button.dataset["move"] = String(best.line);
+    button.textContent = `Move to ${best.line.toFixed(2)}`;
+  }
+  const figures = worthFigures(results, costs, time.lookup.mean.median);
+  for (const el of document.querySelectorAll<HTMLElement>("[data-worth]"))
+    el.textContent = figures[el.dataset["worth"]!]!;
+}
 
 // The line
 
@@ -64,6 +87,8 @@ function drawLine(): void {
   for (const [i, bars] of document.querySelectorAll("[data-strip]").entries())
     bars.setAttribute("d", stripPath(replay, i, line));
 
+  drawWorth();
+
   const rows = [...dayBook.querySelectorAll<HTMLElement>(".entry")];
   const similarities = rows.map((row) => Number(row.dataset["likeness"]));
   for (const [i, row] of rows.entries()) {
@@ -82,14 +107,43 @@ slider.addEventListener("input", () => {
   drawLine();
 });
 
-for (const button of byId("picks").querySelectorAll<HTMLButtonElement>("button")) {
-  button.disabled = false;
+for (const button of byId("picks").querySelectorAll("button")) button.disabled = false;
+for (const button of document.querySelectorAll<HTMLElement>("[data-move]")) {
   button.addEventListener("click", () => {
     line = Number(button.dataset["move"]);
     slider.value = String(Math.round(line * 100));
     drawLine();
   });
 }
+
+// What the reader says a call and a mistake are worth
+
+for (const input of document.querySelectorAll<HTMLInputElement>("[data-cost]")) {
+  const cost = input.dataset["cost"] as keyof Costs;
+  const error = byId(`${input.id}-error`);
+  const most = Number(input.dataset["most"]);
+  const read = (): number | null => {
+    const text = input.value.trim();
+    const value = Number(text);
+    return /^(\d+\.?\d*|\.\d+)$/.test(text) && value <= most ? value : null;
+  };
+  const complain = (wrong: boolean): void => {
+    input.setAttribute("aria-invalid", String(wrong));
+    error.textContent = wrong ? `Needs a number from 0 to ${count(most)}.` : "";
+  };
+  input.readOnly = false;
+  // A browser can bring back what was typed before a reload.
+  input.value = input.defaultValue;
+  input.addEventListener("input", () => {
+    const value = read();
+    if (value === null) return;
+    complain(false);
+    costs[cost] = value;
+    drawWorth();
+  });
+  input.addEventListener("change", () => complain(read() === null));
+}
+drawWorth();
 
 for (const [i, row] of [...dayBook.querySelectorAll<HTMLElement>(".entry")].entries())
   row.style.setProperty("--row", String(i));
