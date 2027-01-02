@@ -216,7 +216,7 @@
       <section id="worth" aria-labelledby="worth-title">
         <h2 id="worth-title">When it pays for itself</h2>
         <div class="prose">
-          <p>Every question costs a lookup, also the ones that go on to the model. On a rented machine with <span class="num">{{cores}}</span> processor cores, half of the lookups took <span class="num">{{lookup-p50}}</span> ms or less, and 99 in 100 took <span class="num">{{lookup-p99}}</span> ms or less. In that time the cache reads the question and compares it with every stored one. So at <span class="num">{{line}}</span> it saves time once a call to the model takes longer than about <span class="num">{{break-even}}</span> ms.</p>
+          <p>Every question costs a lookup, also the ones that go on to the model. On a rented machine with <span class="num">{{cores}}</span> processor cores, half of the lookups took <span class="num">{{lookup-p50}}</span> ms or less, and 99 in 100 took <span class="num">{{lookup-p99}}</span> ms or less. In that time the cache reads the question and compares it with every stored one. The average was <span class="num">{{lookup-mean}}</span> ms. So at <span class="num">{{line}}</span>, where one question in three is answered from the cache, it saves time once a call to the model takes longer than <span class="num">{{break-even}}</span> ms.</p>
           <p>Money is harder, because a wrong answer has a price too, and only you know it. Put in your own figures.</p>
         </div>
         <div class="costs">
@@ -243,7 +243,7 @@
           <div class="links"><button class="textbtn num" type="button" id="worth-move" data-move="{{worth-line}}" disabled>Move to {{worth-line}}</button></div>
         </div>
         <table id="worth-table">
-          <caption>For every 1,000 questions, at the prices above. Under the money not spent on calls is the waiting saved, after the time of the lookups.</caption>
+          <caption>For every 1,000 questions of this test, at the prices above. Under the money not spent on calls is the waiting saved, after the time of the lookups.</caption>
           <thead>
             <tr><th scope="col">Line</th><th scope="col">Calls saved</th><th scope="col">Left after wrong answers</th><th scope="col">Most a wrong one may cost</th></tr>
           </thead>
@@ -252,8 +252,9 @@
           </tbody>
         </table>
         <div class="prose">
-          <p>At <span class="num">{{line}}</span>, one answer in <span class="num">{{for-each-wrong}}</span> is wrong. So it pays only while a wrong answer costs less than <span class="num">{{for-each-wrong}}</span> calls, whatever a call costs. Calls are cheap, so that is not much: <span class="num">{{most-for-a-wrong}}</span> at the price it starts with. If a mistake costs you a dollar, the line that leaves the most is <span class="num">{{dollar-line}}</span>: the same words and nothing else.</p>
-          <p>That may be too strict. Most of those wrong answers come from labels that overlap, as the section on close questions says. With only the <span class="num">{{different}}</span> where something really differs, a wrong answer could cost up to <span class="num">{{for-each-different}}</span> calls. But no person has checked that list. The table also leaves out the machine the cache runs on, and it counts every call as the same size.</p>
+          <p>At <span class="num">{{line}}</span>, one cached answer in <span class="num">{{for-each-wrong}}</span> is wrong. So it pays only while a wrong answer costs less than <span class="num">{{for-each-wrong}}</span> calls, whatever a call costs. Calls are cheap, so that is not much: <span class="num">{{most-for-a-wrong}}</span> at the price it starts with. If a mistake costs you a dollar, the line that leaves the most is <span class="num">{{dollar-line}}</span>: the same words and nothing else. It leaves about half a cent for every <span class="num">1,000</span> questions and adds more waiting than it saves, so the cache is hardly worth having.</p>
+          <p>That may be too strict. Most of those wrong answers come from labels that overlap, as the section on close questions says. With only the <span class="num">{{different}}</span> where something really differs, a wrong answer could cost up to <span class="num">{{for-each-different}}</span> calls. But no person has checked that list.</p>
+          <p>These savings belong to this test. Its cache was full from the start, and about half of the kinds of question were kept out of it on purpose. Your own questions will give other figures. The sums take the model's own answers as always right. They leave out the machine the cache runs on, and count every call as the same size.</p>
         </div>
       </section>
 

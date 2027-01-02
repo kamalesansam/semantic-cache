@@ -127,7 +127,7 @@ The lookup was timed in the real `SemanticCache`, holding the same stored questi
 
 Each figure is the middle one of 3 rounds of 3,080 lookups, one at a time. Source: `results/time.json`, from [this run](https://github.com/kamalesansam/semantic-cache/actions/runs/53254610808). Three of the 5,035 stored questions repeat another one's words, so the cache holds 5,032.
 
-**At 0.90 the cache saves time once a model call takes longer than about 22 ms.** Money is the harder question. For every 1,000 questions, if 1,000 calls cost $3.20, a call takes one second and a wrong answer costs five cents:
+**At 0.90 the cache saves time once a model call takes longer than 21.2 ms,** the average lookup shared out over the third of the questions it answers. Money is the harder question. For every 1,000 questions of this test, if 1,000 calls cost $3.20, a call takes one second and a wrong answer costs five cents:
 
 | Threshold | Saved on calls | Waiting saved | Left after wrong answers | Most a wrong answer may cost |
 | --- | --- | --- | --- | --- |
@@ -137,19 +137,20 @@ Each figure is the middle one of 3 rounds of 3,080 lookups, one at a time. Sourc
 | 0.80 | $1.83 | 9 min 24 s | −$4.78 | $0.014 |
 | 0.70 | $2.53 | 13 min 4 s | −$13.40 | $0.008 |
 
-**At 0.90 one answer in 14.5 is wrong, so the cache pays only while a wrong answer costs less than 14.5 calls.** At these prices that is under five cents, and 0.94 is the threshold that leaves the most ($0.19). If a mistake costs a dollar, only the exact words still pay. The same at four list prices:
+**At 0.90 one cached answer in 14.5 is wrong, so the cache pays only while a wrong answer costs less than 14.5 calls.** At these prices that is under five cents, and 0.94 is the threshold that leaves the most ($0.19). If a mistake costs a dollar, the best threshold is 1.00, the exact words only. It leaves half a cent for every 1,000 questions and adds 5.4 s of waiting, so the cache is hardly worth having. The same at four list prices:
 
 | Model | 1,000 calls | Saved at 0.90 | Most a wrong answer may cost at 0.90 | Best threshold at five cents a mistake |
 | --- | --- | --- | --- | --- |
 | gpt-6.3-astra | $12.80 | $4.23 | $0.186 | 0.89 |
 | gpt-6.2-sol | $3.20 | $1.06 | $0.046 | 0.94 |
 | gpt-6.1-terra | $1.60 | $0.53 | $0.023 | 0.97 |
-| gpt-6-luna | $0.16 | $0.05 | $0.002 | 1.00 |
+| gpt-6-luna | $0.16 | $0.05 | $0.002 | none leaves a cent |
 
 - **What is measured and what is chosen.** The lookup times and the counts are measured. The size of a call (600 tokens in, 200 out), the second and the five cents are round numbers. No model call was timed. The page lets you change the price of a call, its length and the price of a mistake.
 - **Prices** are the standard rates on [OpenAI's list](https://developers.openai.com/api/docs/pricing), copied by hand on 2027-01-02. Lower rates for cached input are left out.
 - **The wrong answers are probably overstated.** With only the 10 of 70 where something really differs, a wrong answer could cost up to 101 calls. That rests on the sorted list, which no person has checked.
-- **Left out:** the machine the cache runs on, and callers arriving together. Lookups were timed one after another.
+- **The savings belong to this test.** Its cache was full from the start, and 38 of the 77 needs were kept out of it on purpose. Other questions will give other figures.
+- **Left out:** mistakes the model makes itself, the machine the cache runs on, and callers arriving together. Lookups were timed one after another.
 
 ## Use it
 
@@ -191,7 +192,7 @@ Tools: TypeScript 7 in strict mode, which Node 26 runs directly with no build st
 
 ## Design
 
-The demo follows [`DESIGN.md`](DESIGN.md). It was built from a written spec, [`docs/specs/day-book-page.md`](docs/specs/day-book-page.md) for the page, [`docs/specs/choose-the-line.md`](docs/specs/choose-the-line.md) for the choice, [`docs/specs/learned-lines.md`](docs/specs/learned-lines.md) for the learned ones [`docs/specs/forgetting.md`](docs/specs/forgetting.md) for the replay and [`docs/specs/savings.md`](docs/specs/savings.md) for the savings, and graded by a separate review beside each.
+The demo follows [`DESIGN.md`](DESIGN.md). It was built from a written spec, [`docs/specs/day-book-page.md`](docs/specs/day-book-page.md) for the page, [`docs/specs/choose-the-line.md`](docs/specs/choose-the-line.md) for the choice, [`docs/specs/learned-lines.md`](docs/specs/learned-lines.md) for the learned ones, [`docs/specs/forgetting.md`](docs/specs/forgetting.md) for the replay and [`docs/specs/savings.md`](docs/specs/savings.md) for the savings, and graded by a separate review beside each.
 
 ## Run it locally
 

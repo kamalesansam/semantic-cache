@@ -622,8 +622,10 @@ div.prose {
   gap: var(--s2) var(--s4);
 }
 
+/* A label that wraps grows upwards, so the fields of a row stay in line. */
 .cost {
   display: grid;
+  align-content: end;
   gap: var(--s1);
 }
 

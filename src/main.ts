@@ -2,6 +2,7 @@ import replay from "../results/replay.json" with { type: "json" };
 import results from "../results/results.json" with { type: "json" };
 import time from "../results/time.json" with { type: "json" };
 import type { Embed } from "./core/cache.ts";
+import { Entry, parseEntry } from "./core/entry.ts";
 import { exactKey } from "./core/normalize.ts";
 import { keep } from "./core/outcomes.ts";
 import { START_COSTS, type Costs } from "./core/savings.ts";
@@ -122,11 +123,7 @@ for (const input of document.querySelectorAll<HTMLInputElement>("[data-cost]")) 
   const cost = input.dataset["cost"] as keyof Costs;
   const error = byId(`${input.id}-error`);
   const most = Number(input.dataset["most"]);
-  const read = (): number | null => {
-    const text = input.value.trim();
-    const value = Number(text);
-    return /^(\d+\.?\d*|\.\d+)$/.test(text) && value <= most ? value : null;
-  };
+  const entry = new Entry(costs[cost], most);
   const complain = (wrong: boolean): void => {
     input.setAttribute("aria-invalid", String(wrong));
     error.textContent = wrong ? `Needs a number from 0 to ${count(most)}.` : "";
@@ -135,13 +132,16 @@ for (const input of document.querySelectorAll<HTMLInputElement>("[data-cost]")) 
   // A browser can bring back what was typed before a reload.
   input.value = input.defaultValue;
   input.addEventListener("input", () => {
-    const value = read();
-    if (value === null) return;
-    complain(false);
-    costs[cost] = value;
+    if (parseEntry(input.value, most) !== null) complain(false);
+    costs[cost] = entry.typed(input.value);
     drawWorth();
   });
-  input.addEventListener("change", () => complain(read() === null));
+  // Not "change": it stays silent when a field is left with the text it was entered with.
+  const finish = (): void => complain(!entry.finish(input.value));
+  input.addEventListener("blur", finish);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") finish();
+  });
 }
 drawWorth();
 

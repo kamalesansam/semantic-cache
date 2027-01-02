@@ -19,7 +19,7 @@ The same column beside the rail, with the three fields in one row.
 Numbers written as {name} are filled by the build from `results/time.json`, `results/results.json`, `results/causes.json` and the price table in `src/core/savings.ts`.
 
 - h2: When it pays for itself
-- Every question costs a lookup, also the ones that go on to the model. On a rented machine with {cores} processor cores, half of the lookups took {lookup-p50} ms or less, and 99 in 100 took {lookup-p99} ms or less. In that time the cache reads the question and compares it with every stored one. So at {line} it saves time once a call to the model takes longer than about {break-even} ms.
+- Every question costs a lookup, also the ones that go on to the model. On a rented machine with {cores} processor cores, half of the lookups took {lookup-p50} ms or less, and 99 in 100 took {lookup-p99} ms or less. In that time the cache reads the question and compares it with every stored one. The average was {lookup-mean} ms. So at {line}, where one question in three is answered from the cache, it saves time once a call to the model takes longer than {break-even} ms.
 - Money is harder, because a wrong answer has a price too, and only you know it. Put in your own figures.
 - Fields: "1,000 calls to the model, in dollars" (3.20), "One call, in seconds" (1), "One wrong answer, in dollars" (0.05).
 - Error under a field: Needs a number from 0 to {most}.
@@ -28,10 +28,11 @@ Numbers written as {name} are filled by the build from `results/time.json`, `res
   - Other endings: "which leaves a loss of {money}", "which leaves nothing". With no wrong answer: "None of the answers is wrong, which leaves {money}". When the lookups take longer than they save: "save {money} of calls and add {time} of waiting".
 - The line that leaves the most here is {line}, with {money}. Or: At these prices, no line leaves a cent.
 - Button: Move to {line}. Hidden, its place kept, when no line leaves a cent.
-- Table caption: For every 1,000 questions, at the prices above. Under the money not spent on calls is the waiting saved, after the time of the lookups.
+- Table caption: For every 1,000 questions of this test, at the prices above. Under the money not spent on calls is the waiting saved, after the time of the lookups.
 - Table headers: Line, Calls saved, Left after wrong answers, Most a wrong one may cost.
-- At {line}, one answer in {for-each-wrong} is wrong. So it pays only while a wrong answer costs less than {for-each-wrong} calls, whatever a call costs. Calls are cheap, so that is not much: {most-for-a-wrong} at the price it starts with. If a mistake costs you a dollar, the line that leaves the most is {dollar-line}: the same words and nothing else.
-- That may be too strict. Most of those wrong answers come from labels that overlap, as the section on close questions says. With only the {different} where something really differs, a wrong answer could cost up to {for-each-different} calls. But no person has checked that list. The table also leaves out the machine the cache runs on, and it counts every call as the same size.
+- At {line}, one cached answer in {for-each-wrong} is wrong. So it pays only while a wrong answer costs less than {for-each-wrong} calls, whatever a call costs. Calls are cheap, so that is not much: {most-for-a-wrong} at the price it starts with. If a mistake costs you a dollar, the line that leaves the most is {dollar-line}: the same words and nothing else. It leaves about half a cent for every 1,000 questions and adds more waiting than it saves, so the cache is hardly worth having.
+- That may be too strict. Most of those wrong answers come from labels that overlap, as the section on close questions says. With only the {different} where something really differs, a wrong answer could cost up to {for-each-different} calls. But no person has checked that list.
+- These savings belong to this test. Its cache was full from the start, and about half of the kinds of question were kept out of it on purpose. Your own questions will give other figures. The sums take the model's own answers as always right. They leave out the machine the cache runs on, and count every call as the same size.
 
 Roadmap: "Time and money saved" turns to Shipped. A new row, Next: "A harder test, where word order changes the meaning" (#14).
 
@@ -41,7 +42,7 @@ None. Figures are cuts.
 
 ## Data and states
 
-- Validation: a field is checked when it is left or Enter is pressed. What was typed stays, the error says what fits, and the figures keep the last good entry.
+- Validation: a field is checked when it is left or Enter is pressed. What was typed stays, the error says what fits, and the figures go back to the last entry that was finished and fitted. The keys on the way to a refused entry do not count.
 - Empty: an emptied field is a refused entry.
 - No results: no line leaves a cent (a call that costs nothing).
 - Without script: the fields can be read and not changed, and every figure stands at its starting value.

@@ -39,6 +39,7 @@ import {
   CALL_SIZE,
   mostForAWrong,
   PRICE_TABLE,
+  savings,
   START_COSTS,
   START_MODEL,
 } from "./core/savings.ts";
@@ -114,6 +115,7 @@ export function siteSlots(
   const lookupMs = time.lookup.mean.median;
   const different = causes.pairs.filter((p) => p.cause !== "labels").length;
   const dollarLine = bestLine(results.lines, { ...START_COSTS, wrong: 1 });
+  const dollarSaved = savings(dollarLine, { ...START_COSTS, wrong: 1 }, lookupMs);
   const ms = (value: number): string => value.toFixed(1);
 
   const claims: [string, boolean][] = [
@@ -168,6 +170,14 @@ export function siteSlots(
         causes.pairs.length === at.wrong &&
         caused("labels") > at.wrong / 2 &&
         caused("direction", "need") > 1,
+    ],
+    [
+      "what is left at a dollar is about half a cent, and the waiting grows",
+      Math.abs(dollarSaved.net - 0.005) < 0.001 && dollarSaved.seconds < 0,
+    ],
+    [
+      "one question in three is answered at the starting line",
+      Math.round((30 * at.hits) / asked) === 10,
     ],
     ["a lookup was timed on a rented machine", time.run !== null && time.threshold === line],
     [
@@ -251,9 +261,10 @@ export function siteSlots(
     compared: percent(goal.bound.compared, 1),
     lessons: count(Math.round((goal.bound.compared * learned.asked) / goal.bound.kept)),
     "lookup-p50": ms(time.lookup.p50.median),
+    "lookup-mean": ms(lookupMs),
     "lookup-p99": ms(time.lookup.p99.median),
     cores: String(time.machine.cores),
-    "break-even": String(Math.ceil(breakEvenMs(at, lookupMs))),
+    "break-even": ms(breakEvenMs(at, lookupMs)),
     "start-calls": START_COSTS.calls.toFixed(2),
     "start-seconds": String(START_COSTS.seconds),
     "start-wrong": String(START_COSTS.wrong),
