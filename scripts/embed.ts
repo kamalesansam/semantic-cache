@@ -8,39 +8,9 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { env, pipeline } from "@huggingface/transformers";
 import type { Question, Questions } from "../src/core/questions.ts";
-import {
-  BROWSER_DTYPE,
-  EMBEDDER,
-  EVAL_DTYPE,
-  MODEL_CACHE,
-  QUESTIONS_PATH,
-  VECTORS_DIR,
-} from "./source.ts";
-
-// Outside node_modules, so `npm ci` does not delete the model and CI can cache the folder.
-env.cacheDir = MODEL_CACHE;
-
-type Dtype = typeof EVAL_DTYPE | typeof BROWSER_DTYPE;
-type Embed = (text: string) => Promise<Float32Array>;
-
-async function loadEmbedder(dtype: Dtype, attempts = 4): Promise<Embed> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const extract = await pipeline("feature-extraction", EMBEDDER.model, {
-        revision: EMBEDDER.revision,
-        dtype,
-      });
-      return async (text) =>
-        (await extract(text, { pooling: "mean", normalize: true })).data as Float32Array;
-    } catch (err) {
-      if (attempt >= attempts)
-        throw new Error(`the model did not load after ${attempts} attempts`, { cause: err });
-      await new Promise((r) => setTimeout(r, 1000 * 2 ** (attempt - 1)));
-    }
-  }
-}
+import { loadEmbedder, type Dtype } from "./embedder.ts";
+import { BROWSER_DTYPE, EMBEDDER, EVAL_DTYPE, QUESTIONS_PATH, VECTORS_DIR } from "./source.ts";
 
 /** One text per call: a batch is padded to its longest text, which would make a vector depend on its neighbours. */
 async function embedSplit(

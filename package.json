@@ -17,6 +17,7 @@
     "replay:check": "node scripts/replay.ts --check",
     "learn": "node scripts/learn.ts",
     "learn:check": "node scripts/learn.ts --check",
+    "time": "node scripts/time.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "format": "oxfmt src scripts tests vite.config.ts",
