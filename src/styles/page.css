@@ -279,13 +279,15 @@ div.prose {
   max-width: var(--measure-prose);
 }
 
-.ask label {
+.ask label,
+.cost label {
   font-size: var(--fs-label);
   font-weight: 600;
   line-height: var(--lh-ui);
 }
 
-.ask input {
+.ask input,
+.cost input {
   width: 100%;
   min-height: var(--control);
   padding: 0 var(--s2);
@@ -294,7 +296,8 @@ div.prose {
   font-size: 1rem;
 }
 
-.ask input[aria-invalid="true"] {
+.ask input[aria-invalid="true"],
+.cost input[aria-invalid="true"] {
   border-width: 2px;
 }
 
@@ -612,6 +615,41 @@ div.prose {
   line-height: 1;
 }
 
+/* What a call and a mistake are worth, put in by the reader. An error has its line held under its field. */
+.costs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--s2) var(--s4);
+}
+
+/* A label that wraps grows upwards, so the fields of a row stay in line. */
+.cost {
+  display: grid;
+  align-content: end;
+  gap: var(--s1);
+}
+
+.cost-error {
+  min-height: calc(var(--lh-ui) * var(--fs-label));
+  font-size: var(--fs-label);
+  line-height: var(--lh-ui);
+}
+
+.worth {
+  display: grid;
+  gap: var(--s1);
+  max-width: var(--measure-prose);
+}
+
+/* Each keeps the height of its longest state, whatever the line and the prices. */
+#worth-text {
+  min-height: calc(5 * var(--lh-prose) * var(--fs-prose));
+}
+
+#worth-best {
+  min-height: calc(2 * var(--lh-prose) * var(--fs-prose));
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -780,6 +818,14 @@ footer p {
 
   .profile .caption {
     min-height: 0;
+  }
+
+  #worth-best {
+    min-height: calc(var(--lh-prose) * var(--fs-prose));
+  }
+
+  #worth-text {
+    min-height: calc(4 * var(--lh-prose) * var(--fs-prose));
   }
 
   .curve .caption:last-child {

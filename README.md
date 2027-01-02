@@ -19,6 +19,7 @@ People ask the same thing in different words, and an app that hands each wording
 - Counts hits, wrong answers and right answers missed on 3,080 labelled questions, at every threshold from 0.50 to 1.00.
 - Replays 13,000 questions at a cache that starts empty, and counts what a smaller cache or a shorter life costs in hits.
 - Learns a threshold for each stored question in a replay, and holds it against the single one.
+- Works out what it saves in time and money at each threshold, and how dear a wrong answer may be before it saves nothing.
 - Runs in the browser: move the threshold and the whole page answers to it, or load the model and ask a question of your own.
 
 ## Results
@@ -114,6 +115,43 @@ Source: `results/replay.json`, written by `npm run replay` on 2026-12-31 and mea
 - **The wrong shares cannot be compared with the first table's.** There, 38 of the 77 needs are never stored. Here every need is stored sooner or later.
 - The order, the limits and the 100 shuffles were committed and pushed before the replay first ran, in [#10](https://github.com/kamalesansam/semantic-cache/pull/10).
 
+### Time and money
+
+The lookup was timed in the real `SemanticCache`, holding the same stored questions as above, on a hosted CI machine (4 cores of an AMD EPYC 9V74 80-Core Processor, Node 26.15.1):
+
+| Part of a lookup | Median | Average | 99 in 100 within |
+| --- | --- | --- | --- |
+| Embed the question | 2.6 ms | 2.9 ms | 7.9 ms |
+| Compare it with 5,032 stored ones | 4.0 ms | 4.1 ms | 5.1 ms |
+| The whole lookup | 6.6 ms | 7.0 ms | 12.2 ms |
+
+Each figure is the middle one of 3 rounds of 3,080 lookups, one at a time. Source: `results/time.json`, from [this run](https://github.com/kamalesansam/semantic-cache/actions/runs/53254610808). Three of the 5,035 stored questions repeat another one's words, so the cache holds 5,032.
+
+**At 0.90 the cache saves time once a model call takes longer than 21.2 ms,** the average lookup shared out over the third of the questions it answers. Money is the harder question. For every 1,000 questions of this test, if 1,000 calls cost $3.20, a call takes one second and a wrong answer costs five cents:
+
+| Threshold | Saved on calls | Waiting saved | Left after wrong answers | Most a wrong answer may cost |
+| --- | --- | --- | --- | --- |
+| 0.95 | $0.52 | 2 min 35 s | $0.19 | $0.080 |
+| 0.90 | $1.06 | 5 min 23 s | −$0.08 | $0.046 |
+| 0.85 | $1.44 | 7 min 24 s | −$1.66 | $0.023 |
+| 0.80 | $1.83 | 9 min 24 s | −$4.78 | $0.014 |
+| 0.70 | $2.53 | 13 min 4 s | −$13.40 | $0.008 |
+
+**At 0.90 one cached answer in 14.5 is wrong, so the cache pays only while a wrong answer costs less than 14.5 calls.** At these prices that is under five cents, and 0.94 is the threshold that leaves the most ($0.19). If a mistake costs a dollar, the best threshold is 1.00, the exact words only. It leaves half a cent for every 1,000 questions and adds 5.4 s of waiting, so the cache is hardly worth having. The same at four list prices:
+
+| Model | 1,000 calls | Saved at 0.90 | Most a wrong answer may cost at 0.90 | Best threshold at five cents a mistake |
+| --- | --- | --- | --- | --- |
+| gpt-6.3-astra | $12.80 | $4.23 | $0.186 | 0.89 |
+| gpt-6.2-sol | $3.20 | $1.06 | $0.046 | 0.94 |
+| gpt-6.1-terra | $1.60 | $0.53 | $0.023 | 0.97 |
+| gpt-6-luna | $0.16 | $0.05 | $0.002 | none leaves a cent |
+
+- **What is measured and what is chosen.** The lookup times and the counts are measured. The size of a call (600 tokens in, 200 out), the second and the five cents are round numbers. No model call was timed. The page lets you change the price of a call, its length and the price of a mistake.
+- **Prices** are the standard rates on [OpenAI's list](https://developers.openai.com/api/docs/pricing), copied by hand on 2027-01-02. Lower rates for cached input are left out.
+- **The wrong answers are probably overstated.** With only the 10 of 70 where something really differs, a wrong answer could cost up to 101 calls. That rests on the sorted list, which no person has checked.
+- **The savings belong to this test.** Its cache was full from the start, and 38 of the 77 needs were kept out of it on purpose. Other questions will give other figures.
+- **Left out:** mistakes the model makes itself, the machine the cache runs on, and callers arriving together. Lookups were timed one after another.
+
 ## Use it
 
 `SemanticCache` takes any function that turns a text into a vector of length 1:
@@ -154,7 +192,7 @@ Tools: TypeScript 7 in strict mode, which Node 26 runs directly with no build st
 
 ## Design
 
-The demo follows [`DESIGN.md`](DESIGN.md). It was built from a written spec, [`docs/specs/day-book-page.md`](docs/specs/day-book-page.md) for the page, [`docs/specs/choose-the-line.md`](docs/specs/choose-the-line.md) for the choice, [`docs/specs/learned-lines.md`](docs/specs/learned-lines.md) for the learned ones and [`docs/specs/forgetting.md`](docs/specs/forgetting.md) for the replay, and graded by a separate review beside each.
+The demo follows [`DESIGN.md`](DESIGN.md). It was built from a written spec, [`docs/specs/day-book-page.md`](docs/specs/day-book-page.md) for the page, [`docs/specs/choose-the-line.md`](docs/specs/choose-the-line.md) for the choice, [`docs/specs/learned-lines.md`](docs/specs/learned-lines.md) for the learned ones, [`docs/specs/forgetting.md`](docs/specs/forgetting.md) for the replay and [`docs/specs/savings.md`](docs/specs/savings.md) for the savings, and graded by a separate review beside each.
 
 ## Run it locally
 
@@ -168,6 +206,7 @@ npm run embed   # downloads the model (90 MB and 23 MB) and embeds every questio
 npm run eval    # writes results/results.json and the files the page downloads
 npm run replay  # writes results/replay.json, in about 10 s on eight threads
 npm run learn   # writes results/learned.json, in about 35 s on eight threads
+npm run time    # writes results/time.json for your machine, in about a minute
 npm run dev
 ```
 
@@ -181,5 +220,4 @@ npm run dev
 
 ## What is next
 
-1. [Time and money saved per thousand calls](https://github.com/kamalesansam/semantic-cache/issues/5)
-2. [PAWS-Wiki, where word order alone changes the meaning](https://github.com/kamalesansam/semantic-cache/issues/14)
+[PAWS-Wiki, where word order alone changes the meaning](https://github.com/kamalesansam/semantic-cache/issues/14): how often the cache is wrong on the hardest pairs there are. The plan was to run it with the learned thresholds, and it was not reached.

@@ -1,4 +1,6 @@
 # Runs the checks on every pull request, and measures the cache again from the pinned data and model.
+# Beside them it times the cache on a machine of its own and keeps the result as an artifact, which is
+# where results/time.json comes from. A slow run does not fail: hosted runners differ too much.
 name: CI
 
 on:
@@ -39,3 +41,28 @@ jobs:
       - name: Learn the lines again and compare with results/learned.json
         run: npm run learn:check
       - run: npm run build
+
+  time:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - name: Cache the embedding model
+        uses: actions/cache@v6
+        with:
+          path: data/models
+          key: model-${{ hashFiles('scripts/source.ts') }}
+      - run: npm run embed
+      - name: Time every lookup, one at a time
+        run: npm run time
+      - uses: actions/upload-artifact@v7
+        with:
+          name: time
+          path: results/time.json

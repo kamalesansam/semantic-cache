@@ -6,10 +6,12 @@ import {
   curvePoint,
   curveSvg,
   dayBookRows,
+  duration,
   likeness,
   lineHtml,
   lineTally,
   learnedPlot,
+  money,
   needText,
   overText,
   replayFigures,
@@ -17,10 +19,13 @@ import {
   tableRows,
   underText,
   verdict,
+  worthBest,
+  worthText,
 } from "../src/render.ts";
 import type { Causes, LearnedResults } from "../src/learned-results.ts";
 import type { ReplayResults } from "../src/replay-results.ts";
 import type { Results } from "../src/results.ts";
+import type { TimeResults } from "../src/time-results.ts";
 import { fillSlots, siteSlots } from "../src/site.ts";
 
 const results = JSON.parse(readFileSync("results/results.json", "utf8")) as Results;
@@ -28,11 +33,52 @@ const replay = JSON.parse(readFileSync("results/replay.json", "utf8")) as Replay
 const learned = JSON.parse(readFileSync("results/learned.json", "utf8")) as LearnedResults;
 const causes = JSON.parse(readFileSync("results/causes.json", "utf8")) as Causes;
 
+const time = JSON.parse(readFileSync("results/time.json", "utf8")) as TimeResults;
+
 test("each verdict follows from the likeness, the labels and the line", () => {
   expect(verdict(0.9, true, 0.9)).toBe("right");
   expect(verdict(0.9, false, 0.9)).toBe("wrong");
   expect(verdict(0.89, false, 0.9)).toBe("model");
   expect(verdict(0.89, true, 0.9)).toBe("needless");
+});
+
+test("what the cache is worth reads right at a gain, a loss, and with nothing wrong", () => {
+  const costs = { calls: 3.2, seconds: 1, wrong: 0.05 };
+  // 1,017 of 3,080 answered and 70 wrong, with lookups of 7 ms.
+  expect(worthText(results, 0.9, costs, 7)).toBe(
+    "At your line, 0.90, every 1,000 questions save $1.06 of calls and 5 min 23 s of waiting. The 22.7 wrong answers among them cost $1.14, which leaves a loss of $0.08.",
+  );
+  expect(worthText(results, 0.94, costs, 7)).toContain("which leaves $0.19.");
+  expect(worthText(results, 1, costs, 7)).toBe(
+    "At your line, 1.00, every 1,000 questions save $0.01 of calls and add 5.4 s of waiting. None of the answers is wrong, which leaves $0.01.",
+  );
+  expect(worthText(results, 1, { ...costs, calls: 0 }, 7)).toContain("which leaves nothing.");
+});
+
+test("no line is named when none leaves money", () => {
+  const costs = { calls: 0, seconds: 1, wrong: 0.05 };
+  expect(worthBest(results, costs).line).toBeNull();
+  expect(worthBest(results, { ...costs, calls: 3.2 }).line).toBe(0.94);
+});
+
+test("money and time read well at every size", () => {
+  expect([0, -0.001, -0.08, 12.5, -402_123.4].map((d) => money(d))).toEqual([
+    "$0.00",
+    "$0.00",
+    "\u2212$0.08",
+    "$12.50",
+    "\u2212$402,123",
+  ]);
+  expect([0, 9.96, 59.6, 323, 784, 3599.7, 7199, 198_120].map(duration)).toEqual([
+    "0.0 s",
+    "10 s",
+    "1 min 0 s",
+    "5 min 23 s",
+    "13 min",
+    "1 h 0 min",
+    "2 h 0 min",
+    "55 h",
+  ]);
 });
 
 test("a likeness just under the line never reads as the line", () => {
@@ -82,7 +128,7 @@ test("the committed tallies add up", () => {
 test("the page fills every slot from the results and leaves none", () => {
   const html = fillSlots(
     readFileSync("index.html", "utf8"),
-    siteSlots(results, replay, learned, causes, 30),
+    siteSlots(results, replay, learned, causes, time, 30),
   );
   expect(html).not.toMatch(/\{\{|undefined|NaN/);
   expect(html).toContain(tableRows(results));
@@ -91,7 +137,7 @@ test("the page fills every slot from the results and leaves none", () => {
 
 test("the build stops when the copy's claims are no longer true", () => {
   expect(() =>
-    siteSlots({ ...results, exact: { hits: 2000, wrong: 0 } }, replay, learned, causes, 30),
+    siteSlots({ ...results, exact: { hits: 2000, wrong: 0 } }, replay, learned, causes, time, 30),
   ).toThrow("exact words hardly help");
 });
 
@@ -154,7 +200,7 @@ test("with no limit, size and age are the same run", () => {
 test("the build stops when a smaller cache answers more than a larger one", () => {
   const odd = structuredClone(replay);
   odd.sizes[0]!.hits[40] = 9999;
-  expect(() => siteSlots(results, odd, learned, causes, 30)).toThrow(
+  expect(() => siteSlots(results, odd, learned, causes, time, 30)).toThrow(
     "more room never answers fewer",
   );
 });
@@ -162,12 +208,12 @@ test("the build stops when a smaller cache answers more than a larger one", () =
 test("the build stops when a learned line misses its target once, or a wrong answer is not sorted", () => {
   const odd = structuredClone(learned);
   odd.strict.targets[2]!.bound.held--;
-  expect(() => siteSlots(results, replay, odd, causes, 30)).toThrow("held every target");
+  expect(() => siteSlots(results, replay, odd, causes, time, 30)).toThrow("held every target");
   const weak = structuredClone(learned);
   weak.strict.targets[2]!.stricter.hits = weak.strict.targets[2]!.bound.hits;
-  expect(() => siteSlots(results, replay, weak, causes, 30)).toThrow("answers more");
+  expect(() => siteSlots(results, replay, weak, causes, time, 30)).toThrow("answers more");
   const short = { ...causes, pairs: causes.pairs.slice(1) };
-  expect(() => siteSlots(results, replay, learned, short, 30)).toThrow("are sorted");
+  expect(() => siteSlots(results, replay, learned, short, time, 30)).toThrow("are sorted");
 });
 
 test("the drawing holds a square for each target, and no line past its top", () => {
